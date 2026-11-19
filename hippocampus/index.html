@@ -33,8 +33,8 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 /* HUD */
 #hud{position:fixed;top:0;left:0;right:0;z-index:100;display:none;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:rgba(4,6,15,0.93);backdrop-filter:blur(10px);border-bottom:1px solid rgba(200,30,40,0.1);align-items:center;gap:10px;flex-wrap:wrap;}
 #hud.visible{display:flex;}
-.hud-stage{font-family:'Syne',sans-serif;font-weight:800;font-size:0.76rem;letter-spacing:0.08em;}
-.hud-score{font-size:0.72rem;color:rgba(200,215,255,0.75);white-space:nowrap;}
+.hud-stage{font-family:'Syne',sans-serif;font-weight:800;font-size:0.8rem;letter-spacing:0.08em;}
+.hud-score{font-size:0.8rem;color:rgba(200,215,255,0.75);white-space:nowrap;}
 .hud-score span{color:var(--neuron);font-weight:700;}
 .hud-progress{flex:1;height:3px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;min-width:40px;}
 .hud-progress-fill{height:100%;border-radius:2px;transition:width 0.4s ease;}
@@ -44,17 +44,17 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 
 /* TITLE */
 #screen-title{text-align:center;gap:22px;}
-.title-main{font-family:'Syne',sans-serif;font-size:clamp(2rem,7vw,4rem);font-weight:800;letter-spacing:-0.02em;color:var(--neuron);text-shadow:0 0 20px rgba(200,30,40,0.5);line-height:1;}
-.title-sub{font-size:0.68rem;letter-spacing:0.3em;color:var(--synapse-text);text-transform:uppercase;}
+.title-main{font-family:'Syne',sans-serif;font-size:clamp(1.25rem,7vw,4rem);font-weight:800;letter-spacing:-0.02em;color:var(--neuron);text-shadow:0 0 20px rgba(200,30,40,0.5);line-height:1;}
+.title-sub{font-size:0.8rem;letter-spacing:0.18em;color:var(--synapse-text);text-transform:uppercase;}
 /* the screen titles became real headings; h2 brings margins a div did not */
 .screen-title,.results-title{margin:0;}
 /* build badge, same idea as the other activities: say which version is live */
 .ver{display:inline-block;margin-top:10px;padding:2px 0;
-  font-size:0.56rem;letter-spacing:0.18em;text-transform:uppercase;
+  font-size:0.8rem;letter-spacing:0.18em;text-transform:uppercase;
   color:var(--neuron);}
-.title-desc{max-width:420px;font-size:0.76rem;line-height:1.8;color:var(--dim);font-style:italic;}
+.title-desc{max-width:420px;font-size:0.8rem;line-height:1.8;color:var(--dim);font-style:italic;}
 .stage-strip{display:flex;list-style:none;gap:7px;flex-wrap:wrap;justify-content:center;}
-.stage-badge{padding:4px 12px;border-radius:20px;font-size:0.64rem;letter-spacing:0.1em;text-transform:uppercase;border:1px solid;}
+.stage-badge{padding:4px 12px;border-radius:20px;font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;border:1px solid;}
 .stage-badge.encode{border-color:var(--encode);color:var(--encode);}
 .stage-badge.consolidate{border-color:var(--consolidate);color:var(--consolidate);}
 .stage-badge.retrieve{border-color:var(--retrieve);color:var(--retrieve);}
@@ -67,14 +67,14 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 .btn:active{transform:scale(0.97);}
 .btn-primary{border-color:var(--neuron);color:var(--neuron);box-shadow:0 0 16px rgba(200,30,40,0.35);}
 .btn-secondary{border-color:var(--dim);color:var(--dim);}
-.btn-sm{padding:7px 16px;font-size:0.7rem;}
+.btn-sm{padding:7px 16px;font-size:0.8rem;}
 
 /* SCIENCE PANEL */
 .science-panel{background:rgba(200,30,40,0.03);border:1px solid rgba(200,30,40,0.1);border-left:3px solid var(--neuron);border-radius:4px;padding:11px 14px;max-width:500px;margin:0 auto;}
-.science-label{font-size:0.56rem;letter-spacing:0.25em;color:var(--neuron);text-transform:uppercase;margin:0 0 4px;font-weight:400;}
+.science-label{font-size:0.8rem;letter-spacing:0.25em;color:var(--neuron);text-transform:uppercase;margin:0 0 4px;font-weight:400;}
 .science-text{font-size:0.82rem;line-height:1.65;color:var(--text);font-style:italic;}
 .screen-title{font-family:'Syne',sans-serif;font-size:clamp(1rem,3vw,1.6rem);font-weight:800;text-align:center;}
-.screen-instruction{font-size:0.72rem;color:var(--dim);text-align:center;max-width:480px;line-height:1.6;}
+.screen-instruction{font-size:0.8rem;color:var(--dim);text-align:center;max-width:480px;line-height:1.6;}
 
 /* ══════════════════════════════════════════
    NEURON CELL BODY (soma with dendrite spikes)
@@ -109,13 +109,13 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 .nsel-btn:active{transform:scale(0.88);}
 
 .nsel-row{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;}
-.row-label{font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:3px;text-align:center;}
+.row-label{font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:3px;text-align:center;}
 
 /* ══════════════════════════════════════════
    MATRIX LAYOUT — axons drawn on canvas overlay
    ══════════════════════════════════════════ */
 .matrix-outer{display:flex;flex-direction:column;align-items:center;gap:6px;}
-.matrix-title-lbl{font-size:0.56rem;letter-spacing:0.18em;color:var(--dim);text-transform:uppercase;margin:0 0 8px;font-weight:400;}
+.matrix-title-lbl{font-size:0.8rem;letter-spacing:0.18em;color:var(--dim);text-transform:uppercase;margin:0 0 8px;font-weight:400;}
 .matrix-container{display:flex;align-items:flex-start;position:relative;}
 
 /* The axon canvas sits behind the grid — same size as the whole matrix-container */
@@ -125,10 +125,10 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 .syn-row{display:contents}
 /* the one real h1: present on every screen, shown to screen readers only */
 .vh-h1{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
-.mlabel-r{font-size:0.48rem;display:flex;align-items:center;justify-content:center;color:#00e5ff;opacity:0.5;}
+.mlabel-r{font-size:0.8rem;display:flex;align-items:center;justify-content:center;color:#00e5ff;}
 .matrix-right{display:flex;flex-direction:column;position:relative;z-index:2;overflow:visible;}
 .matrix-col-labels{display:flex;gap:2px;margin-bottom:2px;overflow:visible;}
-.mlabel-c{font-size:0.48rem;text-align:center;color:#c84bff;opacity:0.5;display:flex;align-items:center;justify-content:center;position:relative;overflow:visible;}
+.mlabel-c{font-size:0.8rem;text-align:center;color:#c84bff;display:flex;align-items:center;justify-content:center;position:relative;overflow:visible;}
 
 /* Grid — columns/rows set dynamically via JS */
 .syn-grid{display:grid;gap:2px;position:relative;}
@@ -139,7 +139,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 .matrix-icon-overlay{position:absolute;pointer-events:none;z-index:4;display:flex;}
 .matrix-icon-overlay.audio-strip{top:0;left:0;flex-direction:row;}
 .matrix-icon-overlay.vision-strip{top:0;left:0;flex-direction:column;}
-.mio-cell{display:flex;align-items:center;justify-content:center;font-size:0.55rem;
+.mio-cell{display:flex;align-items:center;justify-content:center;font-size:0.8rem;
   background:rgba(4,6,15,0.45);border-radius:2px;flex-shrink:0;line-height:1;
   transition:all 0.22s;overflow:visible;position:relative;}
 .mio-cell svg.star-svg{display:block;width:100%;height:100%;overflow:hidden;}
@@ -160,7 +160,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 .syn.col-highlight{outline:2px solid rgba(200,75,255,0.95);outline-offset:1px;border-radius:2px;background:rgba(200,75,255,0.12);box-shadow:0 0 9px rgba(200,75,255,0.55);}
 
 /* Legend */
-.weight-legend{display:flex;gap:10px;align-items:center;font-size:0.5rem;color:var(--dim);flex-wrap:wrap;justify-content:center;letter-spacing:0.05em;padding:4px 0;}
+.weight-legend{display:flex;gap:10px;align-items:center;font-size:0.8rem;color:var(--dim);flex-wrap:wrap;justify-content:center;letter-spacing:0.05em;padding:4px 0;}
 .leg-item{display:flex;align-items:center;gap:3px;}
 .leg-swatch{width:20px;height:20px;border-radius:2px;position:relative;overflow:visible;flex-shrink:0;}
 .leg-swatch svg{width:100%;height:100%;overflow:visible;}
@@ -172,7 +172,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 
 /* Pattern chips */
 .pattern-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
-.pchip{display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:14px;border:1px solid;font-size:0.62rem;}
+.pchip{display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:14px;border:1px solid;font-size:0.8rem;}
 .pchip.v{border-color:rgba(200,30,40,0.3);color:var(--vision);}
 .pchip.a{border-color:rgba(200,75,255,0.3);color:var(--audio);}
 .chip-dots{display:flex;gap:2px;}
@@ -188,8 +188,8 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 /* Consolidation */
 #screen-consolidate{gap:14px;padding-top:68px;padding-bottom:20px;}
 #con-eeg{width:100%;max-width:480px;height:56px;flex-shrink:0;}
-.replay-counter{font-family:'Syne',sans-serif;font-size:0.74rem;color:var(--consolidate);letter-spacing:0.1em;text-align:center;}
-.replay-desc{font-size:0.7rem;color:var(--dim);text-align:center;max-width:380px;line-height:1.5;}
+.replay-counter{font-family:'Syne',sans-serif;font-size:0.8rem;color:var(--consolidate);letter-spacing:0.1em;text-align:center;}
+.replay-desc{font-size:0.8rem;color:var(--dim);text-align:center;max-width:380px;line-height:1.5;}
 .replay-arrow{font-size:1.2rem;color:var(--consolidate);opacity:0.65;animation:arrowPulse 1.2s ease-in-out infinite;}
 @keyframes somaPulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.6;transform:scale(1.15);}}
 .soma-pulse{animation:somaPulse 0.7s ease-in-out infinite;}
@@ -200,7 +200,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 .ret-cue-panel{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px;border-radius:8px;border:2px solid;max-width:480px;width:100%;}
 .ret-cue-panel.v-cue{border-color:rgba(200,30,40,0.38);background:rgba(200,30,40,0.03);}
 .ret-cue-panel.a-cue{border-color:rgba(200,75,255,0.38);background:rgba(200,75,255,0.03);}
-.ret-cue-label{font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;}
+.ret-cue-label{font-size:0.8rem;letter-spacing:0.18em;text-transform:uppercase;}
 .ret-cue-panel.v-cue .ret-cue-label{color:var(--vision);}
 .ret-cue-panel.a-cue .ret-cue-label{color:var(--audio);}
 
@@ -210,8 +210,8 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 #sm-label{font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:800;color:var(--retrieve);}
 #sm-bar-wrap{width:100%;height:5px;background:rgba(255,255,255,0.04);border-radius:3px;overflow:hidden;}
 #sm-fill{height:5px;border-radius:3px;background:var(--retrieve);transition:width 1s linear,background 1s linear;}
-.sm-hint{font-size:0.54rem;color:var(--dim);text-align:center;}
-.matrix-hint{font-size:0.64rem;color:var(--retrieve);text-align:center;padding:5px 12px;border-radius:4px;border:1px solid rgba(255,215,0,0.22);background:rgba(255,215,0,0.025);max-width:380px;line-height:1.4;}
+.sm-hint{font-size:0.8rem;color:var(--dim);text-align:center;}
+.matrix-hint{font-size:0.8rem;color:var(--retrieve);text-align:center;padding:5px 12px;border-radius:4px;border:1px solid rgba(255,215,0,0.22);background:rgba(255,215,0,0.025);max-width:380px;line-height:1.4;}
 
 /* Answer choices */
 .answer-choices{display:flex;flex-direction:column;gap:7px;width:100%;max-width:480px;}
@@ -219,7 +219,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 .answer-choice:hover{border-color:rgba(255,215,0,0.4);background:rgba(255,215,0,0.06);transform:translateX(2px);}
 .answer-choice.correct{border-color:var(--encode);background:rgba(0,255,179,0.1);box-shadow:0 0 14px rgba(0,255,179,0.25);pointer-events:none;}
 .answer-choice.wrong{border-color:#ff4444;background:rgba(255,68,68,0.08);animation:shake 0.4s ease;pointer-events:none;}
-.choice-label{font-size:0.54rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--dim);white-space:nowrap;min-width:32px;}
+.choice-label{font-size:0.8rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--dim);white-space:nowrap;min-width:32px;}
 .choice-dots{display:flex;gap:2px;flex-wrap:wrap;}
 .choice-dot{width:8px;height:8px;border-radius:50%;opacity:0.16;flex-shrink:0;}
 .choice-dot.on.v{background:var(--vision);opacity:1;box-shadow:0 0 4px rgba(200,30,40,0.8);}
@@ -237,29 +237,47 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 .res-card.enc .res-num{color:var(--encode);}
 .res-card.con .res-num{color:var(--consolidate);}
 .res-card.ret .res-num{color:var(--retrieve);}
-.res-lbl{font-size:0.56rem;color:var(--dim);letter-spacing:0.1em;text-transform:uppercase;margin-top:3px;}
+.res-lbl{font-size:0.8rem;color:var(--dim);letter-spacing:0.1em;text-transform:uppercase;margin-top:3px;}
 
 /* Toast */
-#fact-toast{color:#e8f0ff;position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(120px);background:rgba(7,11,26,0.96);border:1px solid rgba(200,30,40,0.18);border-radius:6px;padding:9px 13px;max-width:300px;width:86%;z-index:200;transition:transform 0.45s cubic-bezier(0.34,1.56,0.64,1);text-align:center;font-size:0.68rem;line-height:1.5;color:var(--text);}
+#fact-toast{color:#e8f0ff;position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(120px);background:rgba(7,11,26,0.96);border:1px solid rgba(200,30,40,0.18);border-radius:6px;padding:9px 13px;max-width:300px;width:86%;z-index:200;transition:transform 0.45s cubic-bezier(0.34,1.56,0.64,1);text-align:center;font-size:0.8rem;line-height:1.5;color:var(--text);}
 #fact-toast.show{transform:translateX(-50%) translateY(0);}
-#dopamine-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.8);background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.5);border-radius:8px;padding:10px 18px;max-width:320px;width:88%;z-index:300;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s;text-align:center;font-size:0.72rem;line-height:1.5;color:rgba(255,215,0,0.95);opacity:0;pointer-events:none;}
+#dopamine-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.8);background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.5);border-radius:8px;padding:10px 18px;max-width:320px;width:88%;z-index:300;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s;text-align:center;font-size:0.8rem;line-height:1.5;color:rgba(255,215,0,0.95);opacity:0;pointer-events:none;}
 #dopamine-toast.show{transform:translate(-50%,-50%) scale(1);opacity:1;}
-.ft-lbl{font-size:0.5rem;letter-spacing:0.2em;color:var(--neuron);text-transform:uppercase;margin-bottom:2px;}
+.ft-lbl{font-size:0.8rem;letter-spacing:0.2em;color:var(--neuron);text-transform:uppercase;margin-bottom:2px;}
 
 /* Install banner */
 #install-banner{visibility:hidden;position:fixed;bottom:0;left:0;right:0;z-index:1000;background:rgba(7,11,26,0.97);border-top:1px solid rgba(200,30,40,0.18);padding:11px 16px calc(11px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;backdrop-filter:blur(12px);transform:translateY(100%);transition:transform 0.4s cubic-bezier(0.34,1.3,0.64,1);}
 #install-banner.visible{transform:translateY(0);visibility:visible;}
 #install-banner .ib-icon{font-size:1.6rem;flex-shrink:0;}
-#install-banner .ib-text{flex:1;font-size:0.65rem;line-height:1.4;color:var(--text);}
+#install-banner .ib-text{flex:1;font-size:0.8rem;line-height:1.4;color:var(--text);}
 #install-banner .ib-text strong{color:var(--neuron);display:block;margin-bottom:1px;font-family:'Syne',sans-serif;}
 #install-banner .ib-close{width:24px;height:24px;border-radius:50%;border:1px solid var(--dim);background:transparent;color:var(--dim);font-size:0.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-#offline-badge{position:fixed;top:calc(44px + env(safe-area-inset-top));right:9px;z-index:200;font-size:0.52rem;letter-spacing:0.1em;text-transform:uppercase;padding:2px 6px;border-radius:8px;background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.32);color:var(--consolidate);display:none;}
+#offline-badge{position:fixed;top:calc(44px + env(safe-area-inset-top));right:9px;z-index:200;font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;padding:2px 6px;border-radius:8px;background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.32);color:var(--consolidate);display:none;}
 #offline-badge.show{display:block;}
 
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;}}
 .btn:focus-visible,.nsel-btn:focus-visible,.answer-choice:focus-visible,
 .ib-close:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--neuron);outline-offset:2px;}
+/* ── accessibility additions (Build 6) ── */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+summary:focus-visible,input:focus-visible,[tabindex="0"]:focus-visible,[tabindex="-1"]:focus-visible{outline:2px solid var(--neuron);outline-offset:2px;}
+#game-exit{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:150;display:none;padding:8px 14px;font-size:0.85rem;background:rgba(4,6,15,0.92);}
+#game-exit.show{display:inline-flex;}
+.opt-untimed{display:flex;gap:10px;align-items:flex-start;max-width:420px;text-align:left;font-size:0.9rem;line-height:1.5;color:var(--text);cursor:pointer;}
+.opt-untimed input{width:22px;height:22px;flex-shrink:0;margin-top:1px;accent-color:#00e5ff;}
+.matrix-outer{max-width:100%;min-width:0;}
+.mtable{width:100%;max-width:min(560px,calc(100vw - 32px));min-width:0;box-sizing:border-box;margin-top:4px;border:1px solid rgba(160,176,204,0.45);border-radius:6px;padding:6px 10px;}
+.mtable summary{cursor:pointer;font-size:0.9rem;color:var(--text);padding:4px 0;}
+.mtable-wrap{overflow-x:auto;margin-top:6px;max-width:100%;}
+.mtable table{border-collapse:collapse;font-size:0.8rem;color:var(--text);min-width:100%;}
+.mtable caption{text-align:left;font-size:0.85rem;padding:2px 0 6px;color:var(--text);caption-side:top;white-space:nowrap;}
+.mtable-note{font-size:0.85rem;line-height:1.5;color:var(--dim);margin:6px 0 2px;}
+.mtable th,.mtable td{border:1px solid rgba(160,176,204,0.45);padding:4px 6px;text-align:center;white-space:nowrap;}
+.mtable th{background:rgba(160,176,204,0.12);}
+.mtable td.hl{background:rgba(255,215,0,0.16);font-weight:700;}
+.cue-list{display:block;font-size:0.9rem;letter-spacing:0.05em;margin-top:2px;}
 </style>
 </head>
 <body>
@@ -274,6 +292,8 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
   <div class="hud-lives" id="hud-lives"></div>
 </div>
 
+<button type="button" id="game-exit" class="btn btn-secondary btn-sm" onclick="exitToHome()">✕ Exit to home</button>
+<div id="sr-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="app" role="main">
 <h1 class="vh-h1">Hippocampus — a neuroscience experience</h1>
 
@@ -288,7 +308,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
     <line x1="55" y1="60" x2="70" y2="52" stroke="#00e5ff" stroke-width="0.8" opacity="0.4"/>
     <line x1="55" y1="60" x2="48" y2="68" stroke="#7b2fff" stroke-width="0.8" opacity="0.4"/>
   </svg>
-  <div><p class="title-sub">A Neuroscience Experience</p><p class="title-main" id="title-main">HIPPOCAMPUS</p><p class="ver" role="note">Build 5</p></div>
+  <div><p class="title-sub">A Neuroscience Experience</p><p class="title-main" id="title-main">HIPPOCAMPUS</p><p class="ver" role="note">Build 6</p></div>
   <p class="title-desc">Visual and auditory neurons encode associations through a live 10×10 synaptic matrix — with axon columns, dendritic soma bodies, and receptor-level synapse illustrations at every intersection.</p>
   <ul class="stage-strip" role="list" aria-label="The four stages of this activity">
     <li class="stage-badge encode">① Bimodal Encoding</li>
@@ -296,7 +316,8 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
     <li class="stage-badge retrieve">③ Matrix Retrieval</li>
     <li class="stage-badge forget">④ Forgetting</li>
   </ul>
-  <button class="btn btn-primary" onclick="startGame()" ontouchstart="event.preventDefault();startGame()">BEGIN JOURNEY</button>
+  <label class="opt-untimed" for="opt-untimed"><input type="checkbox" id="opt-untimed"> <span><strong>No time pressure.</strong> The sleep-replay wave stops at each marker and waits for you, and scores do not count down while you think.</span></label>
+  <button class="btn btn-primary" id="begin-btn" onclick="startGame()" ontouchstart="event.preventDefault();startGame()">BEGIN JOURNEY</button>
   <div class="science-panel">
     <h2 class="science-label">Hebbian Plasticity + Synaptic Ultrastructure + Receptor Ultrastructure</h2>
     <p class="science-text">Every intersection has the same NMDA receptors throughout — they never change. What grows with each co-activation is the AMPA receptor count: weight 0 has none, weight 1 adds one AMPA, weight 2 adds two AMPA.</p>
@@ -308,11 +329,11 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 <!-- ══════ ENCODE ══════ -->
 <div id="screen-encode" class="screen" role="region" aria-label="Stage 1: Bimodal Encoding">
   <h2 class="screen-title" style="color:var(--encode);">
-    Stage 1: <span style="opacity:0.5" id="enc-phase-sub">Observe — Patterns Forming</span>
+    Stage 1: <span id="enc-phase-sub">Observe — Patterns Forming</span>
   </h2>
   <p class="screen-instruction" id="enc-instruction">Two perceptual streams co-activate simultaneously. Watch receptor clusters appear at each axon intersection.</p>
 
-  <div style="font-size:0.52rem;letter-spacing:0.18em;color:var(--audio);text-transform:uppercase;opacity:0.75;align-self:center;">🎵 Auditory Cortex — 10 axon columns</div>
+  <div style="font-size:0.8rem;letter-spacing:0.18em;color:var(--audio);text-transform:uppercase;align-self:center;">🎵 Auditory Cortex — 10 axon columns</div>
 
   <div style="display:none;" id="enc-audio-row-wrap">
     <div class="neuron-row" id="enc-audio-row"></div>
@@ -322,7 +343,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
   <div class="matrix-outer">
     <h3 class="matrix-title-lbl">10×10 Hippocampal Synaptic Weight Matrix</h3>
     <div class="matrix-container" id="enc-matrix-container">
-      <canvas class="axon-canvas" id="enc-axon-canvas"></canvas>
+      <canvas class="axon-canvas" id="enc-axon-canvas" aria-hidden="true"></canvas>
       <div class="matrix-row-labels" id="enc-row-labels"></div>
       <div class="matrix-right">
         <div class="matrix-col-labels" id="enc-col-labels"></div>
@@ -333,16 +354,16 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
     <div class="weight-legend" id="enc-legend"></div>
   </div>
 
-  <div style="font-size:0.52rem;letter-spacing:0.18em;color:var(--vision);text-transform:uppercase;opacity:0.75;align-self:center;">👁 Visual Cortex — 10 axon rows</div>
+  <div style="font-size:0.8rem;letter-spacing:0.18em;color:var(--vision);text-transform:uppercase;align-self:center;">👁 Visual Cortex — 10 axon rows</div>
 
   <div style="display:none;">
     <div class="neuron-row" id="enc-vision-row"></div>
   </div>
 
-  <div class="pattern-chips" id="enc-pattern-chips"></div>
+  <div class="pattern-chips" id="enc-pattern-chips" aria-hidden="true"></div>
 
   <div class="enc-progress">
-    <div style="display:flex;justify-content:space-between;font-size:0.6rem;color:var(--dim);">
+    <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--dim);">
       <span id="enc-phase-lbl">Observing patterns</span><span id="enc-progress-lbl">0/0</span>
     </div>
     <div class="enc-progress-bar"><div class="enc-progress-fill" id="enc-progress-fill" style="width:0%"></div></div>
@@ -350,7 +371,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 
   <!-- Test phase selectors — auto-submits when correct number of stars tapped -->
   <div id="encode-input-area">
-    <p class="input-prompt" id="input-prompt"></p>
+    <p class="input-prompt" id="input-prompt" tabindex="-1"></p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;"></div>
   </div>
 
@@ -362,7 +383,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 
 <!-- ══════ CONSOLIDATION ══════ -->
 <div id="screen-consolidate" class="screen" role="region" aria-label="Stage 2: Sleep Replay">
-  <h2 class="screen-title" style="color:var(--consolidate);">Stage 2: <span style="opacity:0.5">Sleep Replay</span></h2>
+  <h2 class="screen-title" style="color:var(--consolidate);">Stage 2: <span>Sleep Replay</span></h2>
   <p class="screen-instruction">Your hippocampus is offline. Watch it replay each memory pattern — re-firing the original neurons and re-activating their receptor clusters.</p>
 
   <svg id="con-eeg" viewBox="0 0 480 56" preserveAspectRatio="none" aria-hidden="true">
@@ -376,8 +397,8 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 
   <!-- EEG Display -->
   <div style="position:relative;width:100%;max-width:500px;touch-action:none;min-height:110px;" id="eeg-wrap">
-    <canvas id="eeg-canvas" style="width:100%;border-radius:6px;background:rgba(4,6,15,0.85);border:1px solid rgba(0,229,255,0.25);display:block;cursor:pointer;"></canvas>
-    <div id="eeg-tap-hint" style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:0.55rem;color:rgba(0,229,255,0.7);letter-spacing:0.12em;text-transform:uppercase;pointer-events:none;">TAP, OR USE THE BUTTON BELOW — PEAK = BONUS PTS</div>
+    <canvas id="eeg-canvas" role="img" aria-label="EEG trace of a sleep ripple. Gold markers move toward a dotted line; release dopamine as each one reaches it. Progress is announced as text." style="width:100%;border-radius:6px;background:rgba(4,6,15,0.85);border:1px solid rgba(0,229,255,0.25);display:block;cursor:pointer;">EEG trace of a sleep ripple. Use the Release dopamine burst button; progress is given in text.</canvas>
+    <div id="eeg-tap-hint" style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:0.8rem;color:rgba(0,229,255,0.7);letter-spacing:0.12em;text-transform:uppercase;pointer-events:none;">TAP, OR USE THE BUTTON BELOW — PEAK = BONUS PTS</div>
     <div id="eeg-peak-flash" style="position:absolute;inset:0;border-radius:6px;pointer-events:none;opacity:0;transition:opacity 0.15s;"></div>
   </div>
 
@@ -385,7 +406,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 
   <!-- Replay score bar -->
   <div style="width:100%;max-width:500px;">
-    <div style="display:flex;justify-content:space-between;font-size:0.5rem;color:var(--dim);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px;">
+    <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--dim);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px;">
       <span>Replay accuracy</span><span id="con-hits">0 / 0</span>
     </div>
     <div style="height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;">
@@ -393,10 +414,10 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
     </div>
   </div>
 
-  <div class="matrix-outer" style="opacity:0.5;pointer-events:none;">
+  <div class="matrix-outer" style="pointer-events:none;">
     <h3 class="matrix-title-lbl">Synaptic Weight Matrix — Replay Active</h3>
-    <div class="matrix-container" id="con-matrix-container">
-      <canvas class="axon-canvas" id="con-axon-canvas"></canvas>
+    <div class="matrix-container" id="con-matrix-container" style="opacity:0.5;">
+      <canvas class="axon-canvas" id="con-axon-canvas" aria-hidden="true"></canvas>
       <div class="matrix-row-labels" id="con-row-labels"></div>
       <div class="matrix-right">
         <div class="matrix-col-labels" id="con-col-labels"></div>
@@ -415,24 +436,24 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 
 <!-- ══════ RETRIEVAL ══════ -->
 <div id="screen-retrieve" class="screen" role="region" aria-label="Stage 3: Matrix Retrieval">
-  <h2 class="screen-title" style="color:var(--retrieve);">Stage 3: <span style="opacity:0.5">Matrix Retrieval</span></h2>
+  <h2 class="screen-title" style="color:var(--retrieve);">Stage 3: <span>Matrix Retrieval</span></h2>
   <p class="screen-instruction">A single perceptual cue arrives. Read the synaptic receptor patterns in the matrix to find what it was associated with. No time limit — but points decay.</p>
 
   <div id="score-meter">
     <div id="sm-top">
-      <div style="font-size:0.52rem;color:var(--dim);letter-spacing:0.09em;text-transform:uppercase;">Available pts:</div>
+      <div style="font-size:0.8rem;color:var(--dim);letter-spacing:0.09em;text-transform:uppercase;">Available pts:</div>
       <div id="sm-label">100</div>
     </div>
     <div id="sm-bar-wrap"><div id="sm-fill"></div></div>
     <div class="sm-hint">Answer whenever you're confident — score counts down slowly</div>
   </div>
 
-  <div style="font-size:0.56rem;letter-spacing:0.16em;color:var(--retrieve);text-transform:uppercase;" id="ret-q-num">Question 1 / 4</div>
+  <div style="font-size:0.8rem;letter-spacing:0.16em;color:var(--retrieve);text-transform:uppercase;" id="ret-q-num">Question 1 / 4</div>
 
   <div class="ret-cue-panel" id="ret-cue-panel">
-  <div id="ret-deja-vu" style="display:none;font-size:0.68rem;color:var(--retrieve);text-align:center;padding:6px 10px;border-radius:6px;background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.25);max-width:400px;line-height:1.5;"></div>
-    <div class="ret-cue-label" id="ret-cue-label">👁 Visual Cue</div>
-    <div class="neuron-row" id="ret-cue-neurons"></div>
+  <div id="ret-deja-vu" style="display:none;font-size:0.8rem;color:var(--retrieve);text-align:center;padding:6px 10px;border-radius:6px;background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.25);max-width:400px;line-height:1.5;"></div>
+    <div class="ret-cue-label" id="ret-cue-label" tabindex="-1">👁 Visual Cue</div>
+    <div class="neuron-row" id="ret-cue-neurons" aria-hidden="true"></div>
   </div>
 
   <div class="matrix-hint" id="ret-matrix-hint">↓ Read the highlighted rows/columns in the matrix to find the associated pattern</div>
@@ -440,7 +461,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
   <div class="matrix-outer">
     <h3 class="matrix-title-lbl">Synaptic Weight Matrix — Use This to Recall</h3>
     <div class="matrix-container" id="ret-matrix-container">
-      <canvas class="axon-canvas" id="ret-axon-canvas"></canvas>
+      <canvas class="axon-canvas" id="ret-axon-canvas" aria-hidden="true"></canvas>
       <div class="matrix-row-labels" id="ret-row-labels"></div>
       <div class="matrix-right">
         <div class="matrix-col-labels" id="ret-col-labels"></div>
@@ -451,7 +472,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
     <div class="weight-legend" id="ret-legend"></div>
   </div>
 
-  <div style="font-size:0.6rem;color:var(--retrieve);letter-spacing:0.08em;text-align:center;text-transform:uppercase;" id="ret-choose-label">Select the neurons in the matrix that completed the pattern:</div>
+  <div style="font-size:0.8rem;color:var(--retrieve);letter-spacing:0.08em;text-align:center;text-transform:uppercase;" id="ret-choose-label">Select the neurons in the matrix that completed the pattern:</div>
 
   <div class="science-panel" style="max-width:500px;">
     <h3 class="science-label">🔬 CA3 Pattern Completion</h3>
@@ -464,16 +485,16 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
   <h2 class="screen-title" style="color:var(--forget);">Stage 4: Forgetting</h2>
   <p class="screen-instruction">Neurons fire without dopamine or paired co-activation. Unpaired AMPA connections depress and are removed — LTD in action.</p>
 
-  <div id="forget-counter" style="font-size:0.56rem;letter-spacing:0.16em;color:var(--forget);text-transform:uppercase;">Pattern 1 / —</div>
-  <div id="forget-desc" style="font-size:0.68rem;color:var(--dim);text-align:center;max-width:420px;line-height:1.6;"></div>
+  <div id="forget-counter" style="font-size:0.8rem;letter-spacing:0.16em;color:var(--forget);text-transform:uppercase;">Pattern 1 / —</div>
+  <div id="forget-desc" tabindex="-1" style="font-size:0.8rem;color:var(--dim);text-align:center;max-width:420px;line-height:1.6;"></div>
 
-  <div style="font-size:0.52rem;letter-spacing:0.18em;color:var(--forget);text-transform:uppercase;opacity:0.8;align-self:center;">⚡ Distractor Activation</div>
-  <div class="neuron-row" id="forget-cue-row"></div>
+  <div style="font-size:0.8rem;letter-spacing:0.18em;color:var(--forget);text-transform:uppercase;align-self:center;">⚡ Distractor Activation</div>
+  <div class="neuron-row" id="forget-cue-row" aria-hidden="true"></div>
 
   <div class="matrix-outer">
     <h3 class="matrix-title-lbl">Synaptic Weight Matrix — Identify Unpaired AMPA</h3>
     <div class="matrix-container" id="forget-matrix-container">
-      <canvas class="axon-canvas" id="forget-axon-canvas"></canvas>
+      <canvas class="axon-canvas" id="forget-axon-canvas" aria-hidden="true"></canvas>
       <div class="matrix-row-labels" id="forget-row-labels"></div>
       <div class="matrix-right">
         <div class="matrix-col-labels" id="forget-col-labels"></div>
@@ -484,7 +505,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
     <div class="weight-legend" id="forget-legend"></div>
   </div>
 
-  <div style="font-size:0.6rem;color:var(--forget);letter-spacing:0.08em;text-align:center;text-transform:uppercase;">Select neurons that are NOT paired with the distractor — their AMPA will be removed</div>
+  <div style="font-size:0.8rem;color:var(--forget);letter-spacing:0.08em;text-align:center;text-transform:uppercase;">Select neurons that are NOT paired with the distractor — their AMPA will be removed</div>
 
   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
     <button class="btn btn-primary btn-sm" onclick="forceSubmitForget()" id="forget-submit-btn" style="display:none;">Remove AMPA ✓</button>
@@ -520,11 +541,12 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 <!-- ══════ INSTRUCTION MODAL ══════ -->
 <div id="instruction-modal" role="dialog" aria-modal="true" aria-labelledby="instr-stage instr-title" aria-describedby="instr-body" style="display:none;position:fixed;inset:0;z-index:1100;background:rgba(4,6,15,0.92);backdrop-filter:blur(8px);flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:16px;">
   <div id="instr-panel" tabindex="-1" style="max-width:420px;width:100%;max-height:80vh;overflow-y:auto;background:rgba(10,14,35,0.98);border-radius:10px;border:1px solid rgba(123,47,255,0.35);padding:24px 20px;display:flex;flex-direction:column;gap:14px;">
-    <div id="instr-stage" style="font-size:0.5rem;letter-spacing:0.2em;text-transform:uppercase;opacity:0.6;"></div>
+    <div id="instr-stage" style="font-size:0.8rem;letter-spacing:0.2em;text-transform:uppercase;color:#d6defa;"></div>
     <div id="instr-title" style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;line-height:1.1;"></div>
     <div id="instr-body" style="font-size:0.88rem;line-height:1.7;color:#ffffff;"></div>
     <div id="instr-steps" style="display:flex;flex-direction:column;gap:8px;"></div>
     <button id="instr-btn" class="btn btn-primary" style="margin-top:4px;align-self:stretch;font-size:1rem;padding:14px;line-height:1;display:flex;align-items:center;justify-content:center;">I'M READY →</button>
+    <button id="instr-exit" type="button" class="btn btn-secondary btn-sm" style="align-self:stretch;" onclick="exitToHome()">Exit to home</button>
   </div>
 </div>
 <div id="install-banner" role="complementary">
@@ -1097,25 +1119,24 @@ function buildMatrixDOM(gridId, rowLblId, colLblId){
     d.innerHTML=somaSVG('vn','idle',VI[v]);
     rowL.appendChild(d);
   }
-  /* role="grid" requires rows, and role="gridcell" requires a row parent:
-     100 flat cells under the grid failed both. The rows carry display:contents
-     so the CSS grid still lays the cells out itself and nothing moves. */
+  /* The drawing is a picture of the matrix; the matrix itself is given to
+     assistive technology as a real table (buildMatrixTable), with V1-V10 as
+     row headers and A1-A10 as column headers. The old version labelled the
+     picture as an interactive grid, which it is not: no cell can be focused
+     or chosen, and it had no headers to tie a cell to its neurons. */
+  grid.setAttribute('aria-hidden','true');
   for(let v=0;v<10;v++){
     const row=document.createElement('div');
-    row.className='syn-row'; row.setAttribute('role','row');
-    row.setAttribute('aria-rowindex', String(v+1));
+    row.className='syn-row';
     for(let a=0;a<10;a++){
       const c=document.createElement('div');c.className='syn w0';c.id=`${gridId}-${v}-${a}`;
-      c.setAttribute('role','gridcell');c.setAttribute('aria-colindex', String(a+1));
-      c.setAttribute('aria-label',`V${v+1}×A${a+1}: baseline`);
       c.title=`V${v+1}×A${a+1}`;
       c.innerHTML=synapseSVG(0, v===0?1:0);
       row.appendChild(c);
     }
     grid.appendChild(row);
-    if(v === 9){ grid.setAttribute("role","grid");
-      grid.setAttribute("aria-label", grid.dataset.gridlabel || "Synaptic weight matrix"); }
   }
+  buildMatrixTable(gridId);
 
   // Size them immediately
   sizeIconOverlays(gridId);
@@ -1132,9 +1153,58 @@ function renderMatrixWeights(gridId){
     c.innerHTML=synapseSVG(w,inset,2,mgOut);
     const lbl=['baseline NMDA','NMDA + AMPA','dense cluster'][w];
     c.title=`V${v+1}×A${a+1}: ${lbl}`;
-    c.setAttribute('aria-label',`V${v+1}×A${a+1}: ${lbl}`);
   }
   requestAnimationFrame(()=>drawArchOverlay(gridId));
+}
+
+/* ── the matrix as a table ─────────────────────────────────────────────
+   One per matrix, under its legend, closed by default. It is rebuilt from
+   the drawing whenever the drawing changes (a MutationObserver on the
+   cells), so every highlight the game shows -- the gold active region, the
+   cue rows or columns, the safe cells -- is in the table too, without each
+   stage having to remember to update it. */
+const TABLE_CAPTION={
+  'enc-grid':'Synaptic weight matrix. Rows are visual neurons V1 to V10, columns are audio neurons A1 to A10. Each cell gives the AMPA receptors at that synapse; cells marked "active" are the highlighted region for the current test.',
+  'con-grid':'Synaptic weight matrix during sleep replay. Rows are visual neurons V1 to V10, columns are audio neurons A1 to A10. Each cell gives the AMPA receptors at that synapse.',
+  'ret-grid':'Synaptic weight matrix for recall. Rows are visual neurons V1 to V10, columns are audio neurons A1 to A10. Each cell gives the AMPA receptors at that synapse; cells marked "cue" are in the rows or columns of the neurons that fired.',
+  'forget-grid':'Synaptic weight matrix for forgetting. Rows are visual neurons V1 to V10, columns are audio neurons A1 to A10. Each cell gives the AMPA receptors at that synapse; cells marked "safe" are where the memory and the distractor overlap.'
+};
+const tableObservers={};
+function buildMatrixTable(gridId){
+  const grid=document.getElementById(gridId);if(!grid)return;
+  const outer=grid.closest('.matrix-outer');if(!outer)return;
+  let det=document.getElementById(gridId+'-table');
+  if(!det){
+    det=document.createElement('details');det.className='mtable';det.id=gridId+'-table';
+    let head='<tr><td></td>';for(let a=0;a<10;a++)head+=`<th scope="col">A${a+1}</th>`;head+='</tr>';
+    let body='';for(let v=0;v<10;v++){body+=`<tr><th scope="row">V${v+1}</th>`;for(let a=0;a<10;a++)body+=`<td id="${gridId}-t-${v}-${a}"></td>`;body+='</tr>';}
+    det.innerHTML=`<summary>Read the matrix as a table</summary><p class="mtable-note" id="${gridId}-note">${TABLE_CAPTION[gridId]||'Synaptic weight matrix.'}</p><div class="mtable-wrap" role="region" tabindex="0" aria-labelledby="${gridId}-cap"><table aria-describedby="${gridId}-note"><caption id="${gridId}-cap">Synaptic weights: AMPA receptors at each synapse</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+    outer.appendChild(det);
+  }
+  if(!tableObservers[gridId]){
+    let queued=false;
+    const ob=new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;refreshMatrixTable(gridId);});});
+    ob.observe(grid,{subtree:true,attributes:true,attributeFilter:['class','style'],childList:true});
+    tableObservers[gridId]=ob;
+  }
+  refreshMatrixTable(gridId);
+}
+function refreshMatrixTable(gridId){
+  for(let v=0;v<10;v++) for(let a=0;a<10;a++){
+    const td=document.getElementById(`${gridId}-t-${v}-${a}`);if(!td)continue;
+    const c=document.getElementById(`${gridId}-${v}-${a}`);
+    const w=(G.W&&G.W[v])?G.W[v][a]:0;
+    const parts=[w===0?'0':w+' AMPA'];
+    let hl=false;
+    if(c){
+      if(c.classList.contains('enc-highlight')){parts.push('active');hl=true;}
+      if(c.classList.contains('row-highlight')||c.classList.contains('col-highlight')){parts.push('cue');hl=true;}
+      if(c.style.outline&&c.style.outline!=='none'){parts.push('safe');hl=true;}
+    }
+    const t=parts.join(', ');
+    if(td.textContent!==t)td.textContent=t;
+    td.classList.toggle('hl',hl);
+  }
 }
 
 // Pattern chips
@@ -1157,6 +1227,40 @@ function renderChips(chipId, vA, aA){
 // INSTRUCTION MODALS
 // ═══════════════════════════════════════════
 let instrCallback=null;
+
+/* ── leaving a level, and saying what happened ──────────────────────────
+   Each level used to be a gate: its instruction dialog had one button,
+   which started the level, and inside the level Tab only cycled the
+   neuron stars, so a keyboard user could not get out until the whole run
+   was over. An Exit button now sits on every game screen and in every
+   instruction dialog. gameActive stops the timers already queued by the
+   level from pulling the player back in after they leave. */
+let gameActive=false;
+function announce(msg){const el=document.getElementById('sr-status');if(!el)return;el.textContent='';setTimeout(()=>{el.textContent=msg;},60);}
+function parkFocus(id){
+  const el=document.getElementById(id);if(!el)return;
+  const a=document.activeElement;
+  if(!a||a===document.body||a.getAttribute('role')==='button'||a.id==='forget-submit-btn'||a.id==='eeg-trigger'){
+    if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','-1');
+    el.focus();
+  }
+}
+const vList=a=>a.slice().sort((x,y)=>x-y).map(i=>'V'+(i+1)).join(', ')||'none';
+const aList=a=>a.slice().sort((x,y)=>x-y).map(i=>'A'+(i+1)).join(', ')||'none';
+function exitToHome(){
+  gameActive=false;
+  clearDecay();
+  if(eegAnim){cancelAnimationFrame(eegAnim);eegAnim=null;}
+  const scr=document.getElementById('screen-consolidate');
+  if(eegTapFn){scr.removeEventListener('click',eegTapFn);scr.removeEventListener('touchstart',eegTapFn);eegTapFn=null;}
+  const trig=document.getElementById('eeg-trigger');if(trig){trig.onclick=null;trig.disabled=true;}
+  instrCallback=null;instrReturn=null;
+  document.getElementById('instruction-modal').style.display='none';
+  setBackgroundInert(false);
+  showScreen('title');
+  announce('Left the activity. You are back on the home screen.');
+  const b=document.getElementById('begin-btn');if(b)b.focus();
+}
 
 // Wire ready button via addEventListener for reliable mobile tap
 // Wire ready button immediately — script runs after DOM is parsed
@@ -1221,6 +1325,7 @@ document.addEventListener('keydown', e=>{
 }, true);
 
 function showInstruction(stage, title, body, steps, callback){
+  if(!gameActive) return;   // the player has left; a queued stage must not reopen
   if(instrCallback) return; // already showing an instruction
   instrCallback=callback;
   document.getElementById('instr-stage').textContent=stage;
@@ -1230,7 +1335,7 @@ function showInstruction(stage, title, body, steps, callback){
   stepsEl.innerHTML='';
   steps.forEach(s=>{
     const d=document.createElement('div');
-    d.style.cssText='display:flex;gap:10px;align-items:flex-start;font-size:0.68rem;line-height:1.5;';
+    d.style.cssText='display:flex;gap:10px;align-items:flex-start;font-size:0.8rem;line-height:1.5;';
     d.innerHTML=`<span style="flex-shrink:0;font-size:1rem;">${s.icon}</span><span style="color:#ffffff;font-size:0.85rem;">${s.text}</span>`;
     stepsEl.appendChild(d);
   });
@@ -1280,6 +1385,8 @@ function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   const el=document.getElementById('screen-'+G.screen);
   if(el) el.classList.add('active');
+  const ex=document.getElementById('game-exit');
+  if(ex) ex.classList.toggle('show', ['encode','consolidate','retrieve','forget'].includes(G.screen));
   if(G.screen==='consolidate'){
     // Scroll to EEG canvas after layout settles
     setTimeout(()=>{
@@ -1363,7 +1470,7 @@ function buildLegend(id){
   ];
   const heading=document.createElement('span');
   heading.textContent='Receptors';
-  heading.style.cssText='color:var(--text);letter-spacing:0.15em;text-transform:uppercase;margin-right:4px;opacity:0.7;';
+  heading.style.cssText='color:var(--text);letter-spacing:0.15em;text-transform:uppercase;margin-right:4px;';
   el.appendChild(heading);
   items.forEach(({w,l,border})=>{
     const wrap=document.createElement('div');wrap.className='leg-item';
@@ -1414,6 +1521,9 @@ function startGame(){
   instrReturn=null;
   document.getElementById('instruction-modal').style.display='none';
   setBackgroundInert(false);
+  gameActive=true;
+  const ut=document.getElementById('opt-untimed');
+  G.untimed=!!(ut&&ut.checked);
   Object.assign(G,{score:0,lives:3,round:0,encScore:0,conScore:0,retScore:0,patterns:[],encodedPatterns:[],playerV:[],playerA:[],testIdx:0,retRound:0,instrSeen:new Set()});
   resetWeights();
   startEncode();
@@ -1426,6 +1536,7 @@ function startEncode(){
   _startEncode();
 }
 function _startEncode(){
+  if(!gameActive) return;
   G._testPhaseStarted=false;
   G.encodedPatterns=[];
   G.round++;
@@ -1496,12 +1607,14 @@ function _startEncodeTestPhase(){
 }
 
 function runNextTest(){
+  if(!gameActive) return;
   const maxT=Math.min(3,G.patterns.length);
   if(G.testIdx>=maxT){setTimeout(startConsolidate,500);return;}
   const{v,a}=G.patterns[G.testIdx];
   G.testV=[...v];G.testA=[...a];
   G.playerV=[];G.playerA=[];G.activeV=[];G.activeA=[];
   G.encSubmitting=false;
+  G.encLocked=false;
   G.testStartTime=Date.now();
   // Highlight active synapse region
   document.querySelectorAll('#enc-grid .syn').forEach(c=>c.classList.remove('enc-highlight'));
@@ -1510,7 +1623,8 @@ function runNextTest(){
     if(c) c.classList.add('enc-highlight');
   }
   document.getElementById('input-prompt').innerHTML=
-    `Test <strong style="color:var(--retrieve)">${G.testIdx+1}/${maxT}</strong>: Gold-highlighted cells show the active synapse region. Select which <strong style="color:var(--vision)">visual</strong> and <strong style="color:var(--audio)">audio</strong> neurons caused this pattern.`;
+    `Test <strong style="color:var(--retrieve)">${G.testIdx+1}/${maxT}</strong>: Gold-highlighted cells show the active synapse region. Select which <strong style="color:var(--vision)">visual</strong> and <strong style="color:var(--audio)">audio</strong> neurons caused this pattern.`+
+    ` <span class="sr-only">The highlighted region covers visual rows ${vList(v)} and audio columns ${aList(a)}: choose ${v.length} visual and ${a.length} audio neurons. The neuron buttons follow; the matrix table is under the drawing.</span>`;
   document.getElementById('enc-progress-lbl').textContent=`Test ${G.testIdx+1}/${maxT}`;
   document.getElementById('enc-progress-fill').style.width=`${(G.testIdx/maxT)*100}%`;
   buildEncodeSelectors();
@@ -1551,20 +1665,20 @@ function buildEncodeSelectors(){
       aEl.innerHTML=somaSVG('an','idle',AI[i]);
       aEl.style.cursor='pointer';
       aEl.onclick=()=>toggleSel(i,'a',aEl);
-      armSoma(aEl, 'Audio neuron ' + (i+1) + ' of 10');
+      armSoma(aEl, 'Audio neuron A' + (i+1));
     }
     const vEl=document.getElementById('enc-grid-vision-'+i);
     if(vEl){
       vEl.innerHTML=somaSVG('vn','idle',VI[i]);
       vEl.style.cursor='pointer';
       vEl.onclick=()=>toggleSel(i,'v',vEl);
-      armSoma(vEl, 'Visual neuron ' + (i+1) + ' of 10');
+      armSoma(vEl, 'Visual neuron V' + (i+1));
     }
   }
 }
 
 function toggleSel(idx, type, el){
-  if(G.encSubmitting) return;
+  if(G.encSubmitting||G.encLocked) return;
   const arr=type==='v'?G.playerV:G.playerA;
   const nodeType=type==='v'?'vn':'an';
   const icons=type==='v'?VI:AI;
@@ -1592,14 +1706,15 @@ function toggleSel(idx, type, el){
 }
 
 function forceSubmitEncode(){
-  if(G.encSubmitting) return;
+  if(G.encSubmitting||G.encLocked) return;
   if(G.playerV.length===0 && G.playerA.length===0) return;
   G.encSubmitting=true;
   submitEncodeAnswer();
 }
 
 function submitEncodeAnswer(){
-  if(!G.encSubmitting) return;
+  if(!G.encSubmitting||G.encLocked) return;
+  G.encLocked=true;
   G.encSubmitting=false;
   const pV=G.playerV.slice().sort((a,b)=>a-b);
   const pA=G.playerA.slice().sort((a,b)=>a-b);
@@ -1611,7 +1726,7 @@ function submitEncodeAnswer(){
   const acc=Math.max(0,(hits-misses)/(cV.length+cA.length));
 
   // Time bonus: max 30pts, decays over 10s
-  const elapsed=(Date.now()-(G.testStartTime||Date.now()))/1000;
+  const elapsed=G.untimed?0:(Date.now()-(G.testStartTime||Date.now()))/1000;
   const timeBonus=perfect?Math.round(Math.max(5,30*(1-elapsed/10))):0;
   const accuracyPts=Math.round(acc*20);
   const pts=accuracyPts+timeBonus;
@@ -1628,6 +1743,7 @@ function submitEncodeAnswer(){
   if(perfect) flashBg('#00ffb3');
   else if(acc>0.5) flashBg('#ffaa00');
   else flashBg('#ff4444');
+  announce((perfect?'Correct. ':acc>0.5?'Partly correct. ':'Not quite. ')+'The pattern was visual '+vList(cV)+' and audio '+aList(cA)+'. +'+pts+' points.');
   updateHUD('Stage 1 · Encoding','var(--encode)',((G.round-1)/G.maxRounds)*100);
 
   // On success: record as encoded and replay
@@ -1663,6 +1779,7 @@ function submitEncodeAnswer(){
   }
 
   setTimeout(()=>{
+    parkFocus('input-prompt');
     document.querySelectorAll('#enc-grid .syn').forEach(c=>c.classList.remove('enc-highlight'));
     // Restore label cells to plain icons
     for(let i=0;i<10;i++){
@@ -1689,7 +1806,8 @@ function startConsolidate(){
     'During slow-wave sleep your hippocampus replays memories to cement them into place. You only replay memories that had an associated Domaine burst when you experienced them during the day. This process is enhanced by the timing of attentional Dopamine bursts during periods of high activation called hippocampal ripples. You will now control dopamine release during one of these ripples. Hippocampal neurons are phase locked so the Dopamine needs to be perfectly timed to enhance the formation of these memories.',
     [{icon:'🌊',text:'Watch the EEG wave scroll — gold markers appear at random points. It\'s been found that memory patterns activate at specific points in the slow wave cycle and it\'s your job to place the Domaine burst at the correct time of the cycle to help form the memory.'},
      {icon:'👆',text:'Press the dopamine button below the EEG — or tap anywhere on screen — when a marker reaches the cursor line, to produce the Dopamine burst and cement the memory in place.'},
-     {icon:'🎯',text:'The closer your burst is to the marker, the more points you score and the stronger the memory will be.'}],
+     {icon:'🎯',text:'The closer your burst is to the marker, the more points you score and the stronger the memory will be.'}]
+     .concat(G.untimed?[{icon:'⏸',text:'No time pressure is on: the wave stops when a marker reaches the line and waits until you press the button.'}]:[]),
     _startConsolidate);
 }
 function _startConsolidate(){
@@ -1735,10 +1853,11 @@ function startEEG(){
     return;
   }
   const nPat=sleepPats.length;
+  announce(G.untimed?'The wave will stop at each marker. '+nPat+' memories to replay.':nPat+' memories to replay. Press Release dopamine burst as each marker reaches the line.');
   // Timeline: theta lead-in, then one sustained ripple event containing all markers
   const RIPPLE_DUR=nPat*EEG_PERIOD*1.5;
   const totalTime=RIPPLE_DUR+EEG_PERIOD*0.5;
-  const startMs=performance.now();
+  let startMs=performance.now();
 
   // Markers spread across the full ripple window from the start
   const markers=sleepPats.map((_,i)=>{
@@ -1764,7 +1883,16 @@ function startEEG(){
 
   const drawFrame=(nowMs)=>{
     if(G.screen!=='consolidate'){cancelAnimationFrame(eegAnim);return;}
-    const elapsed=nowMs-startMs;
+    let elapsed=nowMs-startMs;
+    // No time pressure: hold the wave at the next marker until it is answered.
+    if(G.untimed){
+      const next=markers.find(m=>!m.tapped);
+      if(next&&elapsed>=next.t){
+        startMs=nowMs-next.t; elapsed=next.t;
+        if(!next.held){next.held=true;announce('Marker '+(eegHits+1)+' of '+nPat+' is at the line. Press Release dopamine burst.');
+          const hint=document.getElementById('eeg-tap-hint');if(hint)hint.textContent='MARKER AT THE LINE — PRESS THE BUTTON';}
+      }
+    }
     ctx.clearRect(0,0,W,H);
 
     // Grid
@@ -1850,6 +1978,8 @@ function startEEG(){
     if(pat) triggerReplay(pat.v,pat.a);
 
     document.getElementById('con-hits').textContent=`${eegHits} / ${nPat}`;
+    announce((accuracy>0.6?'Well timed. ':accuracy>0?'A little off. ':'Missed the marker. ')+'+'+pts+' points. '+eegHits+' of '+nPat+' memories replayed.');
+    if(G.untimed){const hint=document.getElementById('eeg-tap-hint');if(hint)hint.textContent='WAIT FOR THE NEXT MARKER';}
     document.getElementById('con-acc-fill').style.width=(eegHits/nPat*100)+'%';
     updateHUD('Stage 2 · Sleep Replay','var(--consolidate)',33+(eegHits/nPat)*30);
 
@@ -1873,7 +2003,7 @@ function startEEG(){
 }
 
 function triggerReplay(v,a){
-  const matOuter=document.querySelector('#screen-consolidate .matrix-outer');
+  const matOuter=document.getElementById('con-matrix-container');
   if(matOuter) matOuter.style.opacity='1';
   activateOverlay('con-grid',v,a,'replay');
   for(const vi of v) for(const ai of a){
@@ -1888,6 +2018,7 @@ function triggerReplay(v,a){
 }
 
 function finishConsolidate(){
+  if(!gameActive) return;
   if(eegAnim){cancelAnimationFrame(eegAnim);eegAnim=null;}
   const screenEl=document.getElementById('screen-consolidate');
   if(eegTapFn){
@@ -1898,6 +2029,7 @@ function finishConsolidate(){
   const trig=document.getElementById('eeg-trigger');
   if(trig){trig.onclick=null;trig.disabled=true;}
   document.getElementById('con-counter').textContent='Replay complete — memory consolidated.';
+  announce('Replay complete. Memory consolidated. Retrieval is next.');
   document.getElementById('con-desc').textContent='Patterns replayed during slow-wave sleep. Synaptic weights stabilised.';
   showFact();
   setTimeout(startRetrieve,1800);
@@ -1937,6 +2069,7 @@ function _startRetrieve(){
 
 function nextRetrievalQ(){
   clearDecay();
+  if(!gameActive) return;
   const retPats=G.encodedPatterns.slice();
   const maxQ=Math.min(4,retPats.length);
   if(G.retRound>=maxQ){finishRound();return;}
@@ -1964,8 +2097,10 @@ function nextRetrievalQ(){
   // Cue panel
   const cuePanel=document.getElementById('ret-cue-panel');
   cuePanel.className='ret-cue-panel '+(showVision?'v-cue':'a-cue');
-  document.getElementById('ret-cue-label').textContent=
-    showVision?`👁 Visual Cue — these ${cueIdxs.length} neurons fired:`:`🎵 Audio Cue — these ${cueIdxs.length} neurons fired:`;
+  document.getElementById('ret-cue-label').innerHTML=
+    (showVision?`👁 Visual Cue — these ${cueIdxs.length} neurons fired:`:`🎵 Audio Cue — these ${cueIdxs.length} neurons fired:`)+
+    `<span class="cue-list">${showVision?vList(cueIdxs):aList(cueIdxs)}</span>`;
+  announce(`Question ${G.retRound} of ${maxQ}. ${showVision?'Visual':'Audio'} cue: ${showVision?vList(cueIdxs):aList(cueIdxs)} fired. Choose the ${answerIdxs.length} ${showVision?'audio':'visual'} neurons that fired with it.`);
 
   const cueRow=document.getElementById('ret-cue-neurons');cueRow.innerHTML='';
   const cueIcons=showVision?VI:AI;
@@ -2011,7 +2146,7 @@ function buildRetSelectors(ansType){
     el.innerHTML=somaSVG(ansType,'idle',icons[i]);
     el.style.cursor='pointer';
     el.onclick=()=>toggleRetSel(i,ansType,el,icons[i]);
-    armSoma(el, (isAudio ? 'Audio' : 'Visual') + ' neuron ' + (i+1) + ' of 10');
+    armSoma(el, (isAudio ? 'Audio neuron A' : 'Visual neuron V') + (i+1));
   }
 }
 
@@ -2072,6 +2207,8 @@ function submitRetAnswer(){
     else el.innerHTML=somaSVG(ansType,'idle',icons[i]);
   }
 
+  parkFocus('ret-cue-label');
+  announce((isCorrect?'Correct, +'+G.retPts+' points. ':'Not quite. ')+'The answer was '+(isAudio?aList(correct):vList(correct))+'.'+(isCorrect?'':' Lives left: '+Math.max(0,G.lives-1)+'.'));
   if(isCorrect){
     G.retScore+=G.retPts; G.score+=G.retPts;
     flashBg('#00ffb3');
@@ -2092,6 +2229,7 @@ function startDecay(){
   const lbl=document.getElementById('sm-label');
   lbl.textContent=RET_MAX;lbl.style.color='var(--retrieve)';
   fill.style.width='100%';fill.style.background='var(--retrieve)';
+  if(G.untimed){ const h=document.querySelector('.sm-hint'); if(h) h.textContent='No time pressure: the points do not count down.'; return; }
 
   G.retDecayInt=setInterval(()=>{
     G.retPts=Math.max(5,G.retPts-RET_DECAY);
@@ -2154,6 +2292,7 @@ function _startForget(){
 }
 
 function runNextForget(){
+  if(!gameActive) return;
   const maxF=Math.min(3,G.encodedPatterns.length);
   if(G.forgetIdx>=maxF){setTimeout(startEncode,1500);return;}
 
@@ -2179,6 +2318,7 @@ function runNextForget(){
   G.forgetDistractor={v:distractorV, a:distractorA};
   G.forgetPlayerSel={v:[], a:[]};
   G.forgetSubmitting=false;
+  G.forgetLocked=false;
 
   // Clear any leftover highlights from previous trial
   document.querySelectorAll('#forget-grid .syn').forEach(c=>c.classList.remove('row-highlight','col-highlight'));
@@ -2186,7 +2326,8 @@ function runNextForget(){
   document.getElementById('forget-counter').textContent=
     `Pattern ${G.forgetIdx+1} / ${maxF}`;
   document.getElementById('forget-desc').textContent=
-    `The distractor fires ${distractorV.length} visual + ${distractorA.length} audio neurons without dopamine. Green cells = safe (encoded+distractor overlap). Tap the activated neurons whose AMPA is now unpaired — their LTD will remove those receptors.`;
+    `The distractor fires visual ${vList(distractorV)} and audio ${aList(distractorA)} without dopamine. Green-outlined cells are safe (where the memory and the distractor overlap; marked "safe" in the table). Choose the activated neurons whose AMPA is now unpaired — their LTD will remove those receptors.`;
+  announce(`Pattern ${G.forgetIdx+1} of ${maxF}. `+document.getElementById('forget-desc').textContent);
 
   // Show distractor firing
   activateOverlay('forget-grid', distractorV, distractorA, 'active');
@@ -2207,13 +2348,13 @@ function buildForgetSelectors(distractorV, distractorA, pat){
       vEl.innerHTML=somaSVG('vn','idle',VI[i]);
       vEl.style.cursor='pointer';
       vEl.onclick=()=>toggleForgetSel(i,'v',vEl);
-      armSoma(vEl, 'Visual neuron ' + (i+1) + ' of 10');
+      armSoma(vEl, 'Visual neuron V' + (i+1));
     }
     if(aEl){
       aEl.innerHTML=somaSVG('an','idle',AI[i]);
       aEl.style.cursor='pointer';
       aEl.onclick=()=>toggleForgetSel(i,'a',aEl);
-      armSoma(aEl, 'Audio neuron ' + (i+1) + ' of 10');
+      armSoma(aEl, 'Audio neuron A' + (i+1));
     }
   }
 
@@ -2227,7 +2368,7 @@ function buildForgetSelectors(distractorV, distractorA, pat){
 }
 
 function toggleForgetSel(idx, type, el){
-  if(G.forgetSubmitting) return;
+  if(G.forgetSubmitting||G.forgetLocked) return;
   const arr=type==='v'?G.forgetPlayerSel.v:G.forgetPlayerSel.a;
   const icons=type==='v'?VI:AI;
   const nodeType=type==='v'?'vn':'an';
@@ -2259,12 +2400,17 @@ function toggleForgetSel(idx, type, el){
 }
 
 function forceSubmitForget(){
-  if(G.forgetSubmitting) return;
+  if(G.forgetSubmitting||G.forgetLocked) return;
   G.forgetSubmitting=true;
   submitForgetAnswer();
 }
 
 function submitForgetAnswer(){
+  /* one answer per pattern: the stars stay on screen through the 2.2 s
+     pause that follows, and a press there used to answer the same pattern
+     again and skip the next one */
+  if(G.forgetLocked) return;
+  G.forgetLocked=true;
   G.forgetSubmitting=false;
   const pV=G.forgetPlayerSel.v, pA=G.forgetPlayerSel.a;
   const cV=G.forgetAnswer.v, cA=G.forgetAnswer.a;
@@ -2307,6 +2453,8 @@ function submitForgetAnswer(){
   flashBg(acc>0.5?'#00ffb3':'#ff4444');
   document.getElementById('forget-desc').textContent=
     `${acc>0.5?'✓ AMPA depressed!':'✗ Some connections missed.'} ${hits}/${total} unpaired synapses correctly identified (${Math.round(acc*100)}%).`;
+  parkFocus('forget-desc');
+  announce(document.getElementById('forget-desc').textContent+' The unpaired neurons were visual '+vList(cV)+' and audio '+aList(cA)+'.');
   document.getElementById('forget-submit-btn').style.display='none';
 
   // Clear outlines and highlights
@@ -2334,6 +2482,8 @@ const INSIGHTS=[
   "This three-stage model maps onto Complementary Learning Systems theory: rapid hippocampal encoding, offline sleep replay, then cortical retrieval guided by the residual receptor density patterns."
 ];
 function endGame(){
+  if(!gameActive) return;
+  gameActive=false;
   clearDecay();showScreen('results');
   const tot=G.encScore+G.conScore+G.retScore;G.score=tot;
   document.getElementById('r-enc').textContent=G.encScore;
@@ -2347,6 +2497,8 @@ function endGame(){
   document.getElementById('res-title').textContent=title;
   document.getElementById('res-sub').textContent=sub;
   document.getElementById('res-insight').textContent=INSIGHTS[Math.floor(Math.random()*INSIGHTS.length)];
+  announce(title+'. Total score '+tot+': encoding '+G.encScore+', sleep replay '+G.conScore+', retrieval '+G.retScore+'.');
+  const rt=document.getElementById('res-title');if(rt){rt.setAttribute('tabindex','-1');rt.focus();}
 }
 </script>
 

@@ -12,7 +12,7 @@
  * the version changes and the old cache is dropped.
  */
 
-const CACHE_VERSION = 'hippocampus-build-5';
+const CACHE_VERSION = 'hippocampus-build-6';
 
 const CORE = [
   './',
