@@ -124,6 +124,11 @@ legend h3{margin:0;font-size:1.05rem}
 .picked{border-left:5px solid var(--focus);padding:6px 12px;margin:10px 0;background:var(--sunk);border-radius:0 8px 8px 0}
 .picked:empty{display:none}
 
+.pointgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:4px 12px}
+.pointgrid fieldset{margin:6px 0;padding:4px 10px 10px;border-color:var(--line)}
+.pointgrid legend{font-weight:700}
+.pointgrid .field{margin:4px 0}
+.pointgrid input{width:100%}
 .legend{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:6px 14px}
 .legend li{display:flex;align-items:center;gap:8px;margin:0}
 .legend svg{flex:none;width:30px;height:30px}
@@ -201,7 +206,7 @@ footer{padding:20px 0 48px;color:var(--ink-soft);font-size:.95rem;border-top:1px
   <p class="eyebrow">Evolution and natural selection</p>
   <h1>Evos: an evolution simulator</h1>
   <p class="lede">A population of simple creatures, the Evos, lives in a three-dimensional space. Each turn some are born, some fight, and some die, and the ones that survive pass their traits on. Every rule is a number on the spreadsheet. Change one and watch what happens.</p>
-  <p class="ver">Build 1</p>
+  <p class="ver">Build 2</p>
 </header>
 
 <noscript>
@@ -287,7 +292,7 @@ footer{padding:20px 0 48px;color:var(--ink-soft);font-size:.95rem;border-top:1px
 
 <section class="card" aria-labelledby="spaceH">
   <h2 id="spaceH">The simulator space</h2>
-  <p>Each Evo is drawn at its X, Y and Z position. Its shape and colour show its number of sides, from a red dot to a violet decagon, and its drawn size shows its size. Evos that share a location are drawn in a small cluster. The ringed cross marks the target position.</p>
+  <p>Each Evo is drawn at its X, Y and Z position. Its shape and colour show its number of sides, from a red dot to a violet decagon, and its drawn size shows its size. Evos that share a location are drawn in a small cluster. The ringed cross is the birth point and the crossed square the danger point.</p>
   <div class="spacebox">
     <svg id="space" tabindex="0" role="img" aria-label="Drawing of the simulator space. The same information is in the summary below it and in the Evos sheet of the spreadsheet." xmlns="http://www.w3.org/2000/svg"></svg>
   </div>
@@ -305,13 +310,20 @@ footer{padding:20px 0 48px;color:var(--ink-soft);font-size:.95rem;border-top:1px
     <li><button type="button" id="spinBtn" aria-pressed="false">Spin</button></li>
   </ul>
   <p class="note">With the drawing focused, the arrow keys turn it. Click or tap an Evo to see its details; moving through the Evos sheet points each Evo out in the drawing too.</p>
+  <fieldset id="pointsBox">
+    <legend><h3>Selection points</h3></legend>
+    <p class="note">Positive selection: Evos near the <b>birth point</b> have kids more often. Negative selection: Evos near the <b>danger point</b> are more likely to die. Each trait has its own pair. These are the same numbers as on the Dimensions sheet, where the strength and width of each point are set too. A change takes effect on the next turn.</p>
+    <div class="pointgrid" id="pointGrid"></div>
+    <p class="err" id="pointErr"></p>
+  </fieldset>
   <p class="summary" id="spaceSummary"></p>
   <p class="picked" id="pickedText"></p>
   <div class="toolbar"><button type="button" id="showPicked" hidden>Find this Evo in the spreadsheet</button></div>
 
   <h3 id="keyH">Key</h3>
   <ul class="legend" id="legend" aria-labelledby="keyH"></ul>
-  <p class="keyline"><svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true" focusable="false"><circle class="tgt" r="9"/><path class="tgt" d="M-14 0H14M0 -12V12"/></svg><span><b>Target:</b> the position selection favours, set by the X, Y and Z targets on the Dimensions sheet.</span></p>
+  <p class="keyline"><svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true" focusable="false"><circle class="tgt" r="9"/><path class="tgt" d="M-14 0H14M0 -12V12"/></svg><span><b>Birth point:</b> ringed cross. Evos near it have kids more often.</span></p>
+  <p class="keyline"><svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true" focusable="false"><rect class="tgt" x="-8" y="-8" width="16" height="16"/><path class="tgt" d="M-8 -8L8 8M8 -8L-8 8"/></svg><span><b>Danger point:</b> crossed square. Evos near it are more likely to die.</span></p>
   <p class="keyline"><svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true" focusable="false"><circle class="evo s6" r="5" cx="-8"/><circle class="evo s6" r="11" cx="6"/></svg><span><b>Size:</b> drawn from small (1) to large (10).</span></p>
   <p class="keyline"><svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true" focusable="false"><circle class="pick" r="11"/></svg><span><b>Ring:</b> the Evo you picked, or the one your place in the Evos sheet is on.</span></p>
 </section>
@@ -372,7 +384,7 @@ footer{padding:20px 0 48px;color:var(--ink-soft);font-size:.95rem;border-top:1px
   </div>
 
   <div role="tabpanel" id="panel-dims" aria-labelledby="tab-dims">
-    <p class="note">One row per trait. Selection kills Evos that are far from the target more often than ones that are close; mutation makes kids differ from their parents.</p>
+    <p class="note">One row per trait. Positive selection: Evos near the birth point have kids more often. Negative selection: Evos near the danger point die more often. Mutation makes kids differ from their parents.</p>
     <div class="sheet"><table role="grid" id="grid-dims" aria-labelledby="cap-dims" aria-describedby="editHint"><caption id="cap-dims">Dimensions</caption><thead></thead><tbody></tbody></table></div>
     <details><summary>What the Dimensions columns mean</summary><dl class="coldesc" id="desc-dims"></dl></details>
   </div>
@@ -439,12 +451,14 @@ footer{padding:20px 0 48px;color:var(--ink-soft);font-size:.95rem;border-top:1px
 <section class="card" aria-labelledby="tryH">
   <h2 id="tryH">Things to try</h2>
   <ol>
-    <li>Set <b>Mutation</b> to 0 for every trait and restart. Can the Evos still reach the targets? What is left for selection to work on?</li>
-    <li>Partway through a run, move the <b>Target</b> for Sides from 7 to 3. How many turns does the population take to follow?</li>
+    <li>Set <b>Mutation</b> to 0 for every trait and restart. Can the Evos still reach the birth point? What is left for selection to work on?</li>
+    <li>Partway through a run, move the <b>Birth point</b> for Sides from 7 to 3. How many turns does the population take to follow?</li>
+    <li>Put the <b>Danger point</b> right on the birth point. Can a population live where it breeds best and dies most?</li>
+    <li>Turn the <b>Birth boost</b> to 0 for every trait, so only the danger points select. Does the population still move, and where to?</li>
     <li>Turn <b>Budding</b> off, so Evos can only mate. Compare their average size with a run where budding is on. Why might Evos that must share a location to have kids stay smaller?</li>
     <li>With mating only, raise <b>Gestation</b> from 2 to 4. What happens, and why does a long pregnancy cost more when parents die often?</li>
     <li>Set <b>Health change per turn</b> to &minus;3 and <b>Attack chance</b> to 0.3. Who survives in a world where the only food is each other?</li>
-    <li>Raise <b>Selection strength</b> to 0.3 for every trait. Does stronger selection make evolution faster, or does it end the run?</li>
+    <li>Raise <b>Danger strength</b> to 0.3 for every trait. Does stronger negative selection make evolution faster, or does it end the run?</li>
     <li>Turn <b>Killing</b> off, then turn <b>Bigger Evos win fights</b> on and off with killing back on. What happens to size each time?</li>
   </ol>
 </section>
@@ -456,18 +470,19 @@ footer{padding:20px 0 48px;color:var(--ink-soft);font-size:.95rem;border-top:1px
   <ol>
     <li><b>Age and food.</b> Every Evo gets one turn older and gains the <b>Health change per turn</b>.</li>
     <li><b>Fights.</b> With <b>Killing</b> on, each Evo that shares its location attacks another one there with the <b>Attack chance</b>. One of the two dies; the winner takes the <b>Health from a kill</b> share of the loser's health.</li>
-    <li><b>Starting kids.</b> An Evo with enough health may start kids with the <b>Reproduction chance</b>: with a partner in its location if <b>Mating</b> is on, or alone if <b>Budding</b> is on. It pays the health cost now, and the kids arrive after the <b>Gestation</b>.</li>
-    <li><b>Deaths.</b> Each Evo faces four risks, each rolled separately: selection, crowding, low health and old age.</li>
+    <li><b>Starting kids.</b> An Evo with enough health may start kids with the <b>Reproduction chance</b>, raised by positive selection near its birth points: with a partner in its location if <b>Mating</b> is on, or alone if <b>Budding</b> is on. It pays the health cost now, and the kids arrive after the <b>Gestation</b>.</li>
+    <li><b>Deaths.</b> Each Evo faces four risks, each rolled separately: negative selection, crowding, low health and old age.</li>
     <li><b>Births.</b> Kids whose gestation is over are born, unless the population is at its limit.</li>
   </ol>
   <h3>Selection</h3>
-  <p>For each trait, the chance of dying from selection is 0 at the target and climbs along a bell-shaped curve to the <b>Selection strength</b> far from it. The <b>Tolerance</b> is the width of that curve: at one tolerance away from the target, an Evo faces about 39% of the full strength. The five traits are rolled one after another, so an Evo far from every target faces all five risks.</p>
+  <p>Each trait has two selection points, both bell-shaped. <b>Positive selection</b> acts on births: an Evo's reproduction chance is multiplied by 1 plus the <b>Birth boost</b> for each trait it has right at that trait's birth point, less the further away it is. With the default boost of 0.8, an Evo on the birth point in all five traits tries for kids about 19 times as often as one far from all of them. <b>Negative selection</b> acts on deaths: the chance of dying is the <b>Danger strength</b> right at the danger point and falls away from it. The widths set how far each curve reaches: at one width away, about 61% of the full effect; at two widths, 14%.</p>
+  <p>Once the world is full, kids are born only as others die, and which ones are born is drawn at random from all the kids due. So an Evo that starts kids more often still leaves more descendants. That is how positive selection keeps working in a full world.</p>
   <h3>Crowding</h3>
   <p>Size is the amount of space an Evo takes up. If the sizes of the Evos in one location add up to more than the <b>Space per location</b>, each of them risks dying by the share the location is overfull: a location holding twice its space gives each Evo there a one-in-two chance.</p>
   <h3>Two things added to make the world work</h3>
   <p>The rules asked for (selection, health and age, mutation, gestation, mating, and killing for health) would on their own let a population grow without limit or starve. So the model adds a <b>Population limit</b>, the most Evos the world can hold, and a <b>Health change per turn</b>, which is food from the world rather than from other Evos. Set the health change below 0 and killing becomes the only way to eat.</p>
   <h3>What the default rules do</h3>
-  <p>The defaults were run 100 times for 300 turns each. None of those runs died out. The population fills the world within about 50 turns and then stays at its limit, so from then on the number of Evos stays flat and what changes is which Evos survive. On average the population reached its position target, to within one step, by about turn 150, and its sides and size targets by about turn 230. With mating only, 1 run in 40 died out; with budding only, none did.</p>
+  <p>The first Evos start at 3 on each position axis, as lines (2 sides) of size 3, between the danger point at 1 and the birth point at 7 (6 for size). The defaults were run 100 times for 300 turns each, and none of those runs died out. The population fills the world within about 50 turns and then stays at its limit, so from then on the number of Evos stays flat and what changes is which Evos survive. On average the population's position reached the birth point, to within one step, by about turn 110, its size by about turn 125, and its sides by about turn 240. With mating only or budding only, none of 40 runs each died out, but with mating only the Evos stay small: they must share a location to have kids, and big Evos crowd each other out.</p>
 </section>
 </main>
 
@@ -507,22 +522,28 @@ const DIM_COLS = [
    desc: "Average value of the first Evos. Used when a new run starts."},
   {key: "startSd",   label: "Start spread",       min: 0,   max: 5,  step: 0.1,  newRun: true,
    desc: "How varied the first Evos are around the start value (standard deviation). Used when a new run starts."},
-  {key: "target",    label: "Target",             min: 1,   max: 10, step: 0.1,
-   desc: "The value where an Evo is safest from selection."},
-  {key: "strength",  label: "Selection strength", min: 0,   max: 1,  step: 0.01,
-   desc: "Chance per turn of dying from selection on this trait, for an Evo far from the target. 0 turns selection off for this trait."},
-  {key: "tolerance", label: "Tolerance",          min: 0.1, max: 10, step: 0.1,
-   desc: "How far from the target an Evo can be before the risk climbs. It is the standard deviation of the survival curve."},
+  {key: "birthAt",     label: "Birth point",     min: 1,   max: 10, step: 0.1,
+   desc: "Positive selection. Evos with this value have kids most often."},
+  {key: "birthBoost",  label: "Birth boost",     min: 0,   max: 5,  step: 0.1,
+   desc: "How much more often an Evo right at the birth point starts kids: 1 doubles its chance, 2 triples it. 0 turns positive selection off for this trait."},
+  {key: "birthWidth",  label: "Birth width",     min: 0.1, max: 10, step: 0.1,
+   desc: "How far from the birth point the boost reaches. At one width away an Evo gets about 61% of the boost; at two widths, 14%."},
+  {key: "dangerAt",    label: "Danger point",    min: 1,   max: 10, step: 0.1,
+   desc: "Negative selection. Evos with this value are the most likely to die."},
+  {key: "danger",      label: "Danger strength", min: 0,   max: 1,  step: 0.01,
+   desc: "Chance per turn of dying from this trait for an Evo right at the danger point. 0 turns negative selection off for this trait."},
+  {key: "dangerWidth", label: "Danger width",    min: 0.1, max: 10, step: 0.1,
+   desc: "How far from the danger point the risk reaches. At one width away an Evo faces about 61% of the danger strength; at two widths, 14%."},
   {key: "mutation",  label: "Mutation",           min: 0,   max: 3,  step: 0.05,
    desc: "How different kids can be from their parents on this trait (standard deviation, in steps). 0 means kids copy exactly."}
 ];
 
 const DIM_DEFAULTS = {
-  x:     {start: 3, startSd: 0.7, target: 7, strength: 0.05, tolerance: 3, mutation: 0.5},
-  y:     {start: 3, startSd: 0.7, target: 7, strength: 0.05, tolerance: 3, mutation: 0.5},
-  z:     {start: 3, startSd: 0.7, target: 7, strength: 0.05, tolerance: 3, mutation: 0.5},
-  sides: {start: 2, startSd: 0.7, target: 7, strength: 0.05, tolerance: 3, mutation: 0.5},
-  size:  {start: 3, startSd: 0.7, target: 6, strength: 0.05, tolerance: 3, mutation: 0.5}
+  x:     {start: 3, startSd: 0.7, birthAt: 7, birthBoost: 0.8, birthWidth: 3, dangerAt: 1, danger: 0.06, dangerWidth: 1.5, mutation: 0.5},
+  y:     {start: 3, startSd: 0.7, birthAt: 7, birthBoost: 0.8, birthWidth: 3, dangerAt: 1, danger: 0.06, dangerWidth: 1.5, mutation: 0.5},
+  z:     {start: 3, startSd: 0.7, birthAt: 7, birthBoost: 0.8, birthWidth: 3, dangerAt: 1, danger: 0.06, dangerWidth: 1.5, mutation: 0.5},
+  sides: {start: 2, startSd: 0.7, birthAt: 7, birthBoost: 0.8, birthWidth: 3, dangerAt: 1, danger: 0.06, dangerWidth: 1.5, mutation: 0.5},
+  size:  {start: 3, startSd: 0.7, birthAt: 6, birthBoost: 0.8, birthWidth: 3, dangerAt: 1, danger: 0.06, dangerWidth: 1.5, mutation: 0.5}
 };
 
 /* Rows of the Life rules sheet. bool rows hold 0 (off) or 1 (on). */
@@ -546,7 +567,7 @@ const LIFE = [
   {key: "sexual",    label: "Mating (two parents)",        bool: true,
    desc: "On: two Evos in the same location can have kids together. Each kid takes each trait from one parent or the other, then mutates. With budding also on, an Evo with a partner in its location mates instead of budding."},
   {key: "repro",     label: "Reproduction chance",         min: 0,   max: 1,    step: 0.01,
-   desc: "Chance per turn that an Evo able to reproduce tries to."},
+   desc: "Chance per turn that an Evo able to reproduce tries to, before the birth boost from the Dimensions sheet multiplies it."},
   {key: "readyAt",   label: "Health needed to reproduce",  min: 0,   max: 100,  step: 1,
    desc: "An Evo needs at least this much health, and more than the cost below, to start kids."},
   {key: "cost",      label: "Health cost of reproducing",  min: 0,   max: 100,  step: 1,
@@ -565,8 +586,8 @@ const LIFE = [
    desc: "On: the chance of winning a fight is in proportion to size, so a size 6 beats a size 2 three times in four. Off: every fight is a coin toss."}
 ];
 const LIFE_DEFAULTS = {
-  startPop: 80, maxPop: 300, space: 15, lifespan: 30, healthRisk: 0.3, food: 4,
-  newborn: 60, asexual: 1, sexual: 1, repro: 0.35, readyAt: 40, cost: 15,
+  startPop: 80, maxPop: 300, space: 15, lifespan: 30, healthRisk: 0.3, food: 5,
+  newborn: 60, asexual: 1, sexual: 1, repro: 0.07, readyAt: 40, cost: 8,
   gestation: 2, litter: 3, killing: 1, attack: 0.03, killGain: 50, bigWins: 1
 };
 
@@ -609,10 +630,25 @@ function clampTrait(v){ return Math.max(TRAIT_MIN, Math.min(TRAIT_MAX, v)); }
 function locKey(e){ return (e.x - 1) * 100 + (e.y - 1) * 10 + (e.z - 1); }
 
 /* ---- the parts of the risk of dying, each a chance per turn ---- */
-function selectionRisk(v, d){
-  if(!(d.strength > 0)) return 0;
-  const off = v - d.target, tol = Math.max(0.1, d.tolerance);
-  return d.strength * (1 - Math.exp(-(off * off) / (2 * tol * tol)));
+/* A bell curve: 1 at the point, falling away on either side. */
+function bell(v, at, width){
+  const off = v - at, w = Math.max(0.1, width);
+  return Math.exp(-(off * off) / (2 * w * w));
+}
+/* Negative selection: the chance of dying from one trait, highest at its
+   danger point. */
+function dangerRisk(v, d){
+  return d.danger > 0 ? d.danger * bell(v, d.dangerAt, d.dangerWidth) : 0;
+}
+/* Positive selection: how many times its usual chance an Evo has of starting
+   kids. Each trait near its birth point multiplies it up. */
+function birthFactor(e, P){
+  let f = 1;
+  TRAITS.forEach(t => {
+    const d = P.dims[t.key];
+    if(d.birthBoost > 0) f *= 1 + d.birthBoost * bell(e[t.key], d.birthAt, d.birthWidth);
+  });
+  return f;
 }
 function crowdingRisk(totalSize, space){
   return totalSize > space ? 1 - space / totalSize : 0;
@@ -634,7 +670,7 @@ function ageRisk(age, L){
    Evos sheet. crowdSize is the total size in the Evo's location. */
 function riskOf(e, P, crowdSize){
   let live = 1;
-  TRAITS.forEach(t => { live *= 1 - selectionRisk(e[t.key], P.dims[t.key]); });
+  TRAITS.forEach(t => { live *= 1 - dangerRisk(e[t.key], P.dims[t.key]); });
   live *= 1 - crowdingRisk(crowdSize, P.life.space);
   /* next turn's health and age: food arrives before anyone can die */
   live *= 1 - healthRisk(Math.max(0, Math.min(100, e.health + P.life.food)), P.life);
@@ -755,7 +791,7 @@ function stepSim(sim, P){
     rng.shuffle(sim.evos.slice()).forEach(a => {
       if(a.dead || a.preg) return;
       if(a.health < L.readyAt || a.health <= L.cost) return;
-      if(rng.next() >= L.repro) return;
+      if(rng.next() >= Math.min(1, L.repro * birthFactor(a, P))) return;
       let mate = null;
       if(L.sexual){
         const here = groups.get(locKey(a));
@@ -771,7 +807,7 @@ function stepSim(sim, P){
     });
   }
 
-  /* 4. deaths from selection, crowding, low health and old age. Each is
+  /* 4. deaths from negative selection, crowding, low health and old age. Each is
         rolled on its own, in that order, so every death has one cause. */
   groups = groupByLocation(sim.evos);
   const crowd = new Map();
@@ -784,7 +820,7 @@ function stepSim(sim, P){
     if(e.dead) return;
     let cause = null;
     for(let i = 0; i < TRAITS.length && !cause; i++){
-      if(rng.next() < selectionRisk(e[TRAITS[i].key], P.dims[TRAITS[i].key])) cause = "selection";
+      if(rng.next() < dangerRisk(e[TRAITS[i].key], P.dims[TRAITS[i].key])) cause = "selection";
     }
     if(!cause && rng.next() < crowdingRisk(crowd.get(locKey(e)), L.space)) cause = "crowding";
     if(!cause && rng.next() < healthRisk(e.health, L)) cause = "health";
@@ -852,7 +888,7 @@ function record(sim, P){
 /* ============ display names ============ */
 const SHAPES = ["dot", "line", "triangle", "square", "pentagon", "hexagon", "heptagon", "octagon", "nonagon", "decagon"];
 const COLOURS = ["red", "orange", "amber", "yellow", "lime", "green", "teal", "blue", "indigo", "violet"];
-const CAUSES = {selection: "selection, being too far from a target", crowding: "crowding", health: "low health",
+const CAUSES = {selection: "negative selection, being too near a danger point", crowding: "crowding", health: "low health",
                 age: "old age", killed: "losing a fight"};
 const el = id => document.getElementById(id);
 function esc(s){
@@ -1119,15 +1155,23 @@ function spaceMarkup(){
     drawn.push({id: it.e.id, x: it.x, y: it.y, r: r});
   });
 
-  /* target: a cross along each axis, a ring, and a line down to the floor */
-  const T = P.dims, tx = T.x.target, ty = T.y.target, tz = T.z.target, tp = project(tx, ty, tz), tf = project(tx, 1, tz);
-  out.push('<line class="tgt drop" x1="' + n1(tp.x) + '" y1="' + n1(tp.y) + '" x2="' + n1(tf.x) + '" y2="' + n1(tf.y) + '"/>');
+  /* The two selection points, each with a line down to the floor. Births:
+     a ring with a cross along each axis. Danger: a square with an X. */
+  const T = P.dims;
+  const bx = T.x.birthAt, by = T.y.birthAt, bz = T.z.birthAt, bp = project(bx, by, bz), bf = project(bx, 1, bz);
+  out.push('<line class="tgt drop" x1="' + n1(bp.x) + '" y1="' + n1(bp.y) + '" x2="' + n1(bf.x) + '" y2="' + n1(bf.y) + '"/>');
   [[0.7,0,0],[0,0.7,0],[0,0,0.7]].forEach(v => {
-    const a = project(tx - v[0], ty - v[1], tz - v[2]), b = project(tx + v[0], ty + v[1], tz + v[2]);
+    const a = project(bx - v[0], by - v[1], bz - v[2]), b = project(bx + v[0], by + v[1], bz + v[2]);
     out.push('<line class="tgt" x1="' + n1(a.x) + '" y1="' + n1(a.y) + '" x2="' + n1(b.x) + '" y2="' + n1(b.y) + '"/>');
   });
-  out.push('<circle class="tgt" cx="' + n1(tp.x) + '" cy="' + n1(tp.y) + '" r="' + n1(Math.max(8, 0.32 * VIEWBOX.scale * tp.f)) + '"/>');
-  out.push('<text class="lbl" x="' + n1(tp.x + 14) + '" y="' + n1(tp.y - 12) + '">Target</text>');
+  out.push('<circle class="tgt" cx="' + n1(bp.x) + '" cy="' + n1(bp.y) + '" r="' + n1(Math.max(8, 0.32 * VIEWBOX.scale * bp.f)) + '"/>');
+  out.push('<text class="lbl" x="' + n1(bp.x + 14) + '" y="' + n1(bp.y - 12) + '">Birth point</text>');
+  const dx = T.x.dangerAt, dy = T.y.dangerAt, dz = T.z.dangerAt, dp = project(dx, dy, dz), df = project(dx, 1, dz);
+  const k = Math.max(7, 0.26 * VIEWBOX.scale * dp.f);
+  out.push('<line class="tgt drop" x1="' + n1(dp.x) + '" y1="' + n1(dp.y) + '" x2="' + n1(df.x) + '" y2="' + n1(df.y) + '"/>');
+  out.push('<rect class="tgt" x="' + n1(dp.x - k) + '" y="' + n1(dp.y - k) + '" width="' + n1(2 * k) + '" height="' + n1(2 * k) + '"/>');
+  out.push('<path class="tgt" d="M' + n1(dp.x - k) + ' ' + n1(dp.y - k) + 'L' + n1(dp.x + k) + ' ' + n1(dp.y + k) + 'M' + n1(dp.x + k) + ' ' + n1(dp.y - k) + 'L' + n1(dp.x - k) + ' ' + n1(dp.y + k) + '"/>');
+  out.push('<text class="lbl" x="' + n1(dp.x + k + 6) + '" y="' + n1(dp.y + 18) + '">Danger point</text>');
 
   /* the picked Evo */
   const pk = picked !== null ? drawn.find(d => d.id === picked) : null;
@@ -1280,6 +1324,42 @@ function renderPicked(){
 }
 
 /* ============ key and summaries ============ */
+/* Ten number fields, one birth point and one danger point per trait, kept in
+   step with the Dimensions sheet in both directions. */
+const POINTS = [["birthAt", "Birth point"], ["dangerAt", "Danger point"]];
+function buildPoints(){
+  el("pointGrid").innerHTML = TRAITS.map(t =>
+    '<fieldset><legend>' + esc(t.name) + '</legend>' + POINTS.map(p =>
+      '<div class="field"><label for="pt-' + p[0] + '-' + t.key + '">' + p[1] + '</label>' +
+      '<input id="pt-' + p[0] + '-' + t.key + '" type="number" min="1" max="10" step="0.1" inputmode="decimal" data-trait="' + t.key + '" data-key="' + p[0] + '" aria-describedby="pointErr"></div>'
+    ).join("") + '</fieldset>').join("");
+  el("pointGrid").addEventListener("change", e => {
+    const inp = e.target.closest("input[data-trait]");
+    if(!inp) return;
+    const t = TRAITS.find(x => x.key === inp.dataset.trait), label = POINTS.find(p => p[0] === inp.dataset.key)[1];
+    const parsed = parseValue(inp.value, {min: 1, max: 10});
+    if(parsed.error){
+      setInvalid(inp, true);
+      el("pointErr").textContent = label + " for " + t.name + ": " + parsed.error;
+      announce(el("pointErr").textContent);
+      return;
+    }
+    setInvalid(inp, false);
+    el("pointErr").textContent = "";
+    P.dims[t.key][inp.dataset.key] = parsed.value;
+    SHEETS.dims.render(true);
+    paramsChanged();
+    announce(label + " for " + t.name + " is now " + fmtNum(parsed.value) + ".");
+  });
+  syncPoints();
+}
+function syncPoints(){
+  TRAITS.forEach(t => POINTS.forEach(p => {
+    const inp = el("pt-" + p[0] + "-" + t.key);
+    if(inp && document.activeElement !== inp){ inp.value = fmtNum(P.dims[t.key][p[0]]); setInvalid(inp, false); }
+  }));
+  if(!el("pointGrid").querySelector('[aria-invalid="true"]')) el("pointErr").textContent = "";
+}
 function buildLegend(){
   el("legend").innerHTML = SHAPES.map((name, i) => {
     const s = i + 1;
@@ -1299,10 +1379,11 @@ function summaryText(){
   g.forEach((list, k) => { if(list.length > crowdN){ crowdN = list.length; crowdKey = list[0]; } });
   return "Turn " + sim.turn + ". " + plural(n, "Evo") + " in " + plural(g.size, "location") + ". " +
     "Average position X " + m.x.toFixed(1) + ", Y " + m.y.toFixed(1) + ", Z " + m.z.toFixed(1) +
-    "; the target is X " + fmtNum(T.x.target) + ", Y " + fmtNum(T.y.target) + ", Z " + fmtNum(T.z.target) + ". " +
+    "; the birth point is X " + fmtNum(T.x.birthAt) + ", Y " + fmtNum(T.y.birthAt) + ", Z " + fmtNum(T.z.birthAt) +
+    " and the danger point X " + fmtNum(T.x.dangerAt) + ", Y " + fmtNum(T.y.dangerAt) + ", Z " + fmtNum(T.z.dangerAt) + ". " +
     "The most common shape is the " + shapeLabel(common) + ", on " + Math.round(100 * counts[common] / n) + "% of Evos; " +
-    "average sides " + m.sides.toFixed(1) + " against a target of " + fmtNum(T.sides.target) + ". " +
-    "Average size " + m.size.toFixed(1) + " against a target of " + fmtNum(T.size.target) + ". " +
+    "average sides " + m.sides.toFixed(1) + " (birth point " + fmtNum(T.sides.birthAt) + ", danger point " + fmtNum(T.sides.dangerAt) + "). " +
+    "Average size " + m.size.toFixed(1) + " (birth point " + fmtNum(T.size.birthAt) + ", danger point " + fmtNum(T.size.dangerAt) + "). " +
     (crowdN > 1 ? "The most crowded location, X " + crowdKey.x + ", Y " + crowdKey.y + ", Z " + crowdKey.z + ", holds " + crowdN + " Evos." : "No two Evos share a location.");
 }
 function turnReport(ev){
@@ -1710,7 +1791,7 @@ function defineSheets(){
       key: dc.key, label: dc.label + (dc.newRun ? " (next run)" : ""), desc: dc.desc, min: dc.min, max: dc.max,
       get: t => P.dims[t.key][dc.key], fmt: v => fmtNum(v)
     })).concat([{key: "mean", label: "Average now", readonly: true, live: true, min: 1, max: 10,
-      desc: "The average of this trait across the living Evos, to compare with its target.",
+      desc: "The average of this trait across the living Evos, to compare with its birth and danger points.",
       get: t => currentMean(t.key), fmt: v => v === null || v === undefined ? "none alive" : v.toFixed(2)}]),
     commit(t, col, v){
       P.dims[t.key][col.key] = v;
@@ -1868,6 +1949,7 @@ function render(forceSheets){
   }
 }
 function paramsChanged(){
+  syncPoints();
   ["evos", "history"].forEach(k => { SHEETS[k].dirty = true; });
   groupCache.turn = -1;
   render(true);
@@ -2145,6 +2227,7 @@ function boot(){
   el("seedIn").value = seed;
   loadSound();
   buildLegend();
+  buildPoints();
   defineSheets();
   bindTabs();
   bindSpace();
