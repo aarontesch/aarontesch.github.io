@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evos: an evolution simulator</title>
+<meta name="description" content="A turn-based evolution simulator. Watch a population of Evos adapt in a 3-D space, change every rule on a spreadsheet, and listen to the numbers as tones.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+<style>
+/* Every colour pair here is contrast-checked in both themes: body text at
+   4.5:1 or better, control edges, focus rings and the shapes in the drawing
+   at 3:1 or better against what they sit on. --line is for decorative edges
+   only; anything that marks a control uses --ctl. */
+:root{
+  color-scheme:light dark;
+  --bg:#f7f5f1; --surface:#ffffff; --sunk:#f1eee8; --ink:#1a1d24; --ink-soft:#4a5160;
+  --line:#ddd8cf; --ctl:#6a7280; --accent:#1f5a85; --accent-ink:#ffffff; --accent-soft:#e6eef5;
+  --focus:#b14c00; --cur:#fff1d6; --play:#d6ebff; --warn-bg:#fdf0e7; --warn-ink:#8a3a12;
+  --evo-stroke:#1a1d24; --edge:#8d96a5; --edge-back:#c5cbd4; --floor:#e7e3dc; --target:#1a1d24;
+  --c1:hsl(0 84% 50%); --c2:hsl(26 92% 52%); --c3:hsl(42 96% 50%); --c4:hsl(56 96% 50%);
+  --c5:hsl(84 72% 46%); --c6:hsl(130 60% 40%); --c7:hsl(176 78% 36%); --c8:hsl(212 80% 50%);
+  --c9:hsl(244 62% 56%); --c10:hsl(278 66% 52%);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12141a; --surface:#1a1e27; --sunk:#151820; --ink:#eef1f6; --ink-soft:#b3bccb;
+    --line:#2b313d; --ctl:#8a94a6; --accent:#8cc4ea; --accent-ink:#0b1520; --accent-soft:#1f2a34;
+    --focus:#ffb454; --cur:#3a3220; --play:#1c3550; --warn-bg:#3a2418; --warn-ink:#ffc9a8;
+    --evo-stroke:#f2f4f8; --edge:#7d8796; --edge-back:#454d5b; --floor:#232835; --target:#f2f4f8;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12141a; --surface:#1a1e27; --sunk:#151820; --ink:#eef1f6; --ink-soft:#b3bccb;
+  --line:#2b313d; --ctl:#8a94a6; --accent:#8cc4ea; --accent-ink:#0b1520; --accent-soft:#1f2a34;
+  --focus:#ffb454; --cur:#3a3220; --play:#1c3550; --warn-bg:#3a2418; --warn-ink:#ffc9a8;
+  --evo-stroke:#f2f4f8; --edge:#7d8796; --edge-back:#454d5b; --floor:#232835; --target:#f2f4f8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:1rem/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 16px}
+.wrap{max-width:1100px;margin:0 auto}
+a{color:var(--accent);text-underline-offset:.15em}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);
+  clip-path:inset(50%);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--surface);color:var(--ink);padding:10px 14px;
+  border:2px solid var(--ctl);border-radius:8px;z-index:10}
+.skip:focus{left:16px}
+
+/* One focus ring for everything that takes focus, grid cells included. */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,
+svg:focus-visible,[role="gridcell"]:focus-visible,[role="columnheader"]:focus-visible,[role="rowheader"]:focus-visible{
+  outline:3px solid var(--focus);outline-offset:2px}
+.sheet :focus-visible{outline-offset:-3px}
+.sheet [tabindex]:focus{outline:3px solid var(--focus);outline-offset:-3px}
+
+header.top{padding:28px 0 8px}
+.crumb{margin:0 0 14px;font-size:.95rem}
+.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin:0 0 6px}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px}
+.lede{font-size:1.06rem;color:var(--ink-soft);max-width:68ch;margin:0}
+.ver{font-size:.82rem;color:var(--ink-soft);margin:10px 0 0}
+
+main{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:18px 0}
+.card > h2{font-size:1.4rem;line-height:1.25;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:1.1rem;margin:18px 0 6px}
+p{margin:8px 0}
+.note{color:var(--ink-soft);font-size:.95rem}
+ol,ul{padding-left:1.4em}
+li{margin:4px 0}
+
+button,select,input{font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--ctl);
+  border-radius:8px;min-height:44px;padding:6px 12px}
+button{cursor:pointer;font-weight:650}
+button:hover{border-color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);min-width:7.5em}
+button.primary:hover{border-color:var(--ink)}
+button[aria-disabled="true"]{cursor:not-allowed;border-style:dashed}
+button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+input[type="number"]{width:7.5em}
+input[aria-invalid="true"]{border-color:var(--warn-ink);border-width:3px}
+label{font-weight:650}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:10px 0}
+.field{display:flex;flex-direction:column;gap:2px}
+.field > label{font-size:.95rem}
+.status{font-size:1.05rem;font-weight:650;margin:12px 0 4px;font-variant-numeric:tabular-nums}
+.runnote{margin:4px 0}
+.runnote:empty{display:none}
+.alert{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 12px;font-weight:650}
+.err{color:var(--warn-ink);font-weight:650;font-size:.95rem;margin:2px 0}
+.err:empty{display:none}
+fieldset{border:2px solid var(--line);border-radius:10px;margin:12px 0;padding:8px 14px 12px;min-width:0}
+legend{padding:0 6px}
+legend h3{margin:0;font-size:1.05rem}
+.check{display:flex;align-items:flex-start;gap:10px;margin:8px 0;font-weight:650}
+.check input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.check span{font-weight:400}
+.check b{font-weight:650}
+
+/* ---- the simulator space ---- */
+.spacebox{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+#space{display:block;width:100%;height:440px;touch-action:pan-y;cursor:grab;background:var(--surface)}
+#space:active{cursor:grabbing}
+#space .floor{stroke:var(--floor);stroke-width:1}
+#space .edge{stroke:var(--edge);stroke-width:1.4;fill:none}
+#space .edge.back{stroke:var(--edge-back);stroke-dasharray:5 5}
+#space .lbl{fill:var(--ink-soft);font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  stroke:var(--surface);stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+#space .lbl.axis{fill:var(--ink);font-weight:800;font-size:15px}
+#space .tgt{stroke:var(--target);stroke-width:2.2;fill:none}
+#space .tgt.drop{stroke-dasharray:3 4;stroke-width:1.4}
+#space .evo{stroke:var(--evo-stroke);stroke-width:1.3;stroke-linejoin:round}
+#space .lineu{stroke:var(--evo-stroke);stroke-linecap:round}
+#space .pick{stroke:var(--focus);stroke-width:3.5;fill:none}
+#space .pickdrop{stroke:var(--focus);stroke-width:1.6;stroke-dasharray:3 4}
+.s1{fill:var(--c1)}.s2{fill:var(--c2)}.s3{fill:var(--c3)}.s4{fill:var(--c4)}.s5{fill:var(--c5)}
+.s6{fill:var(--c6)}.s7{fill:var(--c7)}.s8{fill:var(--c8)}.s9{fill:var(--c9)}.s10{fill:var(--c10)}
+.linec.s2{stroke:var(--c2);fill:none;stroke-linecap:round}
+.viewbar{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0}
+.viewbar li{margin:0}
+.viewbar button{min-height:40px;padding:4px 12px;font-size:.95rem}
+.summary{background:var(--sunk);border-radius:10px;padding:10px 14px;margin:12px 0;font-variant-numeric:tabular-nums}
+.picked{border-left:5px solid var(--focus);padding:6px 12px;margin:10px 0;background:var(--sunk);border-radius:0 8px 8px 0}
+.picked:empty{display:none}
+
+.legend{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:6px 14px}
+.legend li{display:flex;align-items:center;gap:8px;margin:0}
+.legend svg{flex:none;width:30px;height:30px}
+.legend .evo{stroke:var(--evo-stroke);stroke-width:1.3;stroke-linejoin:round}
+.legend .lineu{stroke:var(--evo-stroke);stroke-linecap:round}
+.keyline{display:flex;align-items:center;gap:10px;margin:8px 0}
+.keyline svg{flex:none}
+.keyline .tgt{stroke:var(--target);stroke-width:2.2;fill:none}
+.keyline .pick{stroke:var(--focus);stroke-width:3.5;fill:none}
+.keyline .evo{stroke:var(--evo-stroke);stroke-width:1.3}
+
+/* ---- the spreadsheet ---- */
+[role="tablist"]{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;border-bottom:2px solid var(--ctl)}
+[role="tab"]{border-radius:8px 8px 0 0;border-bottom:0;margin-bottom:-2px;background:var(--sunk);font-weight:650}
+[role="tab"][aria-selected="true"]{background:var(--surface);border-color:var(--ctl);border-bottom:2px solid var(--surface);
+  text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+[role="tabpanel"]{padding-top:10px}
+.sheet{overflow:auto;max-height:28rem;border:2px solid var(--ctl);border-radius:8px;background:var(--surface)}
+.sheet table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;min-width:100%}
+.sheet caption{text-align:left;font-weight:700;padding:8px 10px;caption-side:top}
+.sheet th,.sheet td{padding:7px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  text-align:right;white-space:nowrap;vertical-align:top}
+.sheet thead th{position:sticky;top:0;z-index:2;background:var(--sunk);text-align:left;white-space:normal;
+  min-width:5.5em;vertical-align:bottom;border-bottom:2px solid var(--ctl)}
+.sheet tbody th{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;font-weight:650;
+  white-space:normal;min-width:6em;max-width:14em}
+.sheet thead th:first-child{left:0;z-index:3}
+.sheet td.text{text-align:left;white-space:normal;min-width:16em;max-width:30em}
+.sheet tr.cur > *{background:var(--cur)}
+.sheet th.curcol{box-shadow:inset 0 -4px 0 var(--focus)}
+.sheet .playing{background:var(--play)!important}
+.sheet td input.cellinput{width:7em;min-height:34px;padding:2px 6px;text-align:right}
+.cellnow{font-variant-numeric:tabular-nums;margin:10px 0 4px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.keys{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0}
+.keys dt{font-weight:700}
+.keys dd{margin:0}
+kbd{font:600 .9em ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--ctl);border-radius:4px;padding:0 4px;background:var(--sunk)}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:12px 0}
+summary{cursor:pointer;font-weight:650;padding:4px 0}
+.coldesc{margin:6px 0}
+.coldesc dt{font-weight:700;margin-top:8px}
+.coldesc dd{margin:0}
+
+footer{padding:20px 0 48px;color:var(--ink-soft);font-size:.95rem;border-top:1px solid var(--line);margin-top:28px}
+.booterr{margin:16px 0;padding:12px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn-ink)}
+
+.duo{display:block}
+@media (min-width:1000px){
+  .duo{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:0 18px;align-items:start}
+  .duo > .card{margin:18px 0}
+}
+@media (max-width:620px){
+  .card{padding:16px 14px}
+  /* the four tabs wrap on a phone, so they are drawn as buttons, the open one filled */
+  [role="tablist"]{border-bottom:0;gap:8px}
+  [role="tab"]{border-radius:8px;border-bottom:2px solid var(--ctl);margin-bottom:0}
+  [role="tab"][aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink);border-bottom:2px solid var(--ink);text-decoration:none}
+  .keys{grid-template-columns:1fr}
+  .keys dd{margin-bottom:6px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media (forced-colors:active){
+  #space{forced-color-adjust:none}
+  .sheet tr.cur > *{outline:1px solid CanvasText}
+  button[aria-pressed="true"]{border:3px solid Highlight}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the simulator</a>
+<div class="wrap">
+<header class="top">
+  <p class="crumb"><a href="../">All psychology activities</a></p>
+  <p class="eyebrow">Evolution and natural selection</p>
+  <h1>Evos: an evolution simulator</h1>
+  <p class="lede">A population of simple creatures, the Evos, lives in a three-dimensional space. Each turn some are born, some fight, and some die, and the ones that survive pass their traits on. Every rule is a number on the spreadsheet. Change one and watch what happens.</p>
+  <p class="ver">Build 1</p>
+</header>
+
+<noscript>
+  <p class="booterr"><b>This viewer is not running the page's JavaScript, so nothing on it works.</b>
+  This is usually a preview pane (OneDrive, Teams, or a course site's embed) that blocks scripts.
+  Open the published page in a normal browser tab and it will run.</p>
+</noscript>
+
+<main id="main">
+<div id="live" class="vh" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<section class="card" aria-labelledby="howH">
+  <h2 id="howH">How to use it</h2>
+  <ol>
+    <li>Press <b>Play</b>, or <b>Step one turn</b>, and watch the Evos in the simulator space.</li>
+    <li>Change any rule on the spreadsheet. The next turn uses it.</li>
+    <li>Listen: in the spreadsheet, every number plays as a tone, low for small values and high for large ones.</li>
+  </ol>
+  <details>
+  <summary>Full instructions and keyboard keys</summary>
+  <ol>
+    <li><b>Run it.</b> <b>Play</b> starts the simulation and <b>Pause</b> stops it. <b>Step one turn</b> moves one turn at a time. <b>Speed</b> sets how many turns pass each second. Nothing is timed: you can pause at any point for as long as you like.</li>
+    <li><b>Jump ahead.</b> Type a number into <b>Turns to run</b> and press <b>Run these turns</b>.</li>
+    <li><b>Watch.</b> The simulator space draws every Evo where it lives. The written summary under it says the same thing in words, and the <b>Evos</b> sheet lists every Evo.</li>
+    <li><b>Change the rules.</b> Every rule is a number on the spreadsheet. Change one and the next turn uses it. The two marked &ldquo;next run&rdquo; take effect when you press <b>Restart this run</b> or <b>New run</b>.</li>
+    <li><b>Listen.</b> In the spreadsheet, each number plays as a tone as you move onto it: low for small values, high for large ones. <kbd>C</kbd> plays a whole column and <kbd>R</kbd> a whole row.</li>
+    <li><b>Keyboard.</b> <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move between controls, and <kbd>Enter</kbd> or <kbd>Space</kbd> presses a button. In the spreadsheet the arrow keys move between cells; the full list of keys is with the spreadsheet. With the drawing focused, the arrow keys turn it, and the buttons under it do the same from anywhere.</li>
+    <li><b>A run ends</b> when every Evo has died. <b>Restart this run</b> replays it exactly, and <b>New run</b> starts a different one.</li>
+  </ol>
+  </details>
+</section>
+
+<div class="duo">
+<section class="card" id="sim" aria-labelledby="runH">
+  <h2 id="runH">Run the simulation</h2>
+  <div class="row">
+    <button type="button" class="primary" id="playBtn">Play</button>
+    <button type="button" id="stepBtn">Step one turn</button>
+    <div class="field">
+      <label for="speedSel">Speed</label>
+      <select id="speedSel">
+        <option value="1">1 turn a second</option>
+        <option value="2">2 turns a second</option>
+        <option value="5" selected>5 turns a second</option>
+        <option value="10">10 turns a second</option>
+        <option value="20">20 turns a second</option>
+        <option value="max">As fast as possible</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="runN">Turns to run</label>
+      <input id="runN" type="number" min="1" max="5000" step="1" value="100" inputmode="numeric" aria-describedby="runNErr">
+    </div>
+    <button type="button" id="runBtn">Run these turns</button>
+  </div>
+  <p class="err" id="runNErr"></p>
+  <div class="row">
+    <button type="button" id="restartBtn">Restart this run</button>
+    <button type="button" id="newRunBtn">New run</button>
+    <div class="field">
+      <label for="seedIn">Seed</label>
+      <input id="seedIn" type="number" min="1" max="999999" step="1" inputmode="numeric" aria-describedby="seedHint seedErr">
+    </div>
+  </div>
+  <p class="note" id="seedHint">The same seed with the same rules always gives the same run, so a whole class can watch one run. <b>Restart this run</b> uses the seed in the box; <b>New run</b> picks a new one.</p>
+  <p class="err" id="seedErr"></p>
+  <p class="status" id="statusLine">Turn 0</p>
+  <p class="runnote" id="runNote"></p>
+  <div class="row">
+    <div class="field">
+      <label for="announceSel">Spoken updates while playing</label>
+      <select id="announceSel" aria-describedby="announceHint">
+        <option value="10">Every 10 seconds</option>
+        <option value="30">Every 30 seconds</option>
+        <option value="0">Off</option>
+      </select>
+    </div>
+  </div>
+  <p class="note" id="announceHint">For screen reader users: a short progress report while the simulation plays. Stepping, pausing and the end of a run are always reported.</p>
+</section>
+
+<section class="card" aria-labelledby="spaceH">
+  <h2 id="spaceH">The simulator space</h2>
+  <p>Each Evo is drawn at its X, Y and Z position. Its shape and colour show its number of sides, from a red dot to a violet decagon, and its drawn size shows its size. Evos that share a location are drawn in a small cluster. The ringed cross marks the target position.</p>
+  <div class="spacebox">
+    <svg id="space" tabindex="0" role="img" aria-label="Drawing of the simulator space. The same information is in the summary below it and in the Evos sheet of the spreadsheet." xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <ul class="viewbar" aria-label="Views">
+    <li><button type="button" data-view="angle" aria-pressed="true">Angled</button></li>
+    <li><button type="button" data-view="front" aria-pressed="false">Front: X and Y</button></li>
+    <li><button type="button" data-view="side" aria-pressed="false">Side: Z and Y</button></li>
+    <li><button type="button" data-view="top" aria-pressed="false">Top: X and Z</button></li>
+  </ul>
+  <ul class="viewbar" aria-label="Turn the drawing">
+    <li><button type="button" data-turn="left">Turn left</button></li>
+    <li><button type="button" data-turn="right">Turn right</button></li>
+    <li><button type="button" data-turn="up">View from higher</button></li>
+    <li><button type="button" data-turn="down">View from lower</button></li>
+    <li><button type="button" id="spinBtn" aria-pressed="false">Spin</button></li>
+  </ul>
+  <p class="note">With the drawing focused, the arrow keys turn it. Click or tap an Evo to see its details; moving through the Evos sheet points each Evo out in the drawing too.</p>
+  <p class="summary" id="spaceSummary"></p>
+  <p class="picked" id="pickedText"></p>
+  <div class="toolbar"><button type="button" id="showPicked" hidden>Find this Evo in the spreadsheet</button></div>
+
+  <h3 id="keyH">Key</h3>
+  <ul class="legend" id="legend" aria-labelledby="keyH"></ul>
+  <p class="keyline"><svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true" focusable="false"><circle class="tgt" r="9"/><path class="tgt" d="M-14 0H14M0 -12V12"/></svg><span><b>Target:</b> the position selection favours, set by the X, Y and Z targets on the Dimensions sheet.</span></p>
+  <p class="keyline"><svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true" focusable="false"><circle class="evo s6" r="5" cx="-8"/><circle class="evo s6" r="11" cx="6"/></svg><span><b>Size:</b> drawn from small (1) to large (10).</span></p>
+  <p class="keyline"><svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true" focusable="false"><circle class="pick" r="11"/></svg><span><b>Ring:</b> the Evo you picked, or the one your place in the Evos sheet is on.</span></p>
+</section>
+</div>
+
+<section class="card" aria-labelledby="sheetH">
+  <h2 id="sheetH">The spreadsheet</h2>
+  <p>Four sheets. <b>Dimensions</b> and <b>Life rules</b> hold every rule of the simulation, and you can change them. <b>Evos</b> lists every living Evo and <b>History</b> has one row per turn; those two are read-only.</p>
+
+  <fieldset>
+    <legend><h3>Sound</h3></legend>
+    <label class="check"><input type="checkbox" id="toneChk" checked> <span><b>Play a tone for each number.</b> Moving onto a cell plays its value as a pitch: the lowest value in its range gets the lowest pitch and the highest gets the highest. A short click means you have reached the edge of the sheet.</span></label>
+    <label class="check"><input type="checkbox" id="speakChk"> <span><b>Speak cells aloud.</b> For listening without a screen reader. Leave it off if you use one, or you will hear everything twice.</span></label>
+    <div class="row">
+      <div class="field">
+        <label for="volSel">Volume</label>
+        <select id="volSel">
+          <option value="0.12">Quiet</option>
+          <option value="0.3" selected>Medium</option>
+          <option value="0.6">Loud</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="lowHz">Lowest pitch (Hz)</label>
+        <input id="lowHz" type="number" min="20" max="19999" step="1" value="220" inputmode="numeric" aria-describedby="hzHint hzErr">
+      </div>
+      <div class="field">
+        <label for="highHz">Highest pitch (Hz)</label>
+        <input id="highHz" type="number" min="21" max="20000" step="1" value="1760" inputmode="numeric" aria-describedby="hzHint hzErr">
+      </div>
+      <button type="button" id="testRange">Play the range</button>
+    </div>
+    <p class="note" id="hzHint">People hear roughly 20 to 20,000 Hz. The default, 220 to 1,760 Hz, is three octaves that most listeners hear comfortably, including many with some high-frequency hearing loss. <b>Play the range</b> plays the values 1 to 10 from low to high.</p>
+    <p class="err" id="hzErr"></p>
+    <div class="row">
+      <div class="field">
+        <label for="listenSel">Listen while playing</label>
+        <select id="listenSel" aria-describedby="listenHint">
+          <option value="off">Off</option>
+          <option value="pop">Number of Evos</option>
+          <option value="m_x">Average X</option>
+          <option value="m_y">Average Y</option>
+          <option value="m_z">Average Z</option>
+          <option value="m_sides">Average sides</option>
+          <option value="m_size">Average size</option>
+          <option value="m_health">Average health</option>
+        </select>
+      </div>
+    </div>
+    <p class="note" id="listenHint">Plays one tone per turn while the simulation runs, so you can hear a trend without reading.</p>
+  </fieldset>
+
+  <div role="tablist" aria-label="Sheets" id="tabs">
+    <button type="button" role="tab" id="tab-dims" aria-selected="true" aria-controls="panel-dims">Dimensions</button>
+    <button type="button" role="tab" id="tab-life" aria-selected="false" aria-controls="panel-life" tabindex="-1">Life rules</button>
+    <button type="button" role="tab" id="tab-evos" aria-selected="false" aria-controls="panel-evos" tabindex="-1">Evos</button>
+    <button type="button" role="tab" id="tab-history" aria-selected="false" aria-controls="panel-history" tabindex="-1">History</button>
+  </div>
+
+  <div role="tabpanel" id="panel-dims" aria-labelledby="tab-dims">
+    <p class="note">One row per trait. Selection kills Evos that are far from the target more often than ones that are close; mutation makes kids differ from their parents.</p>
+    <div class="sheet"><table role="grid" id="grid-dims" aria-labelledby="cap-dims" aria-describedby="editHint"><caption id="cap-dims">Dimensions</caption><thead></thead><tbody></tbody></table></div>
+    <details><summary>What the Dimensions columns mean</summary><dl class="coldesc" id="desc-dims"></dl></details>
+  </div>
+  <div role="tabpanel" id="panel-life" aria-labelledby="tab-life" hidden>
+    <p class="note">Population, health, age, reproduction and fighting. On and Off rules are switched with <kbd>Enter</kbd> or <kbd>Space</kbd>.</p>
+    <div class="sheet"><table role="grid" id="grid-life" aria-labelledby="cap-life" aria-describedby="editHint"><caption id="cap-life">Life rules</caption><thead></thead><tbody></tbody></table></div>
+  </div>
+  <div role="tabpanel" id="panel-evos" aria-labelledby="tab-evos" hidden>
+    <div class="row">
+      <div class="field">
+        <label for="sortSel">Sort Evos by</label>
+        <select id="sortSel">
+          <option value="id">Evo number</option>
+          <option value="x">X</option><option value="y">Y</option><option value="z">Z</option>
+          <option value="sides">Sides</option><option value="size">Size</option>
+          <option value="health">Health</option><option value="age">Age</option>
+          <option value="risk">Risk next turn</option><option value="gen">Generation</option>
+          <option value="kills">Kills</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="orderSel">Order</label>
+        <select id="orderSel"><option value="asc">Lowest first</option><option value="desc">Highest first</option></select>
+      </div>
+    </div>
+    <p class="note">While the simulation runs, this sheet stops updating as long as you are inside it, so rows do not move under you. It catches up when you leave it or pause.</p>
+    <div class="sheet"><table role="grid" id="grid-evos" aria-labelledby="cap-evos" aria-readonly="true"><caption id="cap-evos">Evos</caption><thead></thead><tbody></tbody></table></div>
+    <details><summary>What the Evos columns mean</summary><dl class="coldesc" id="desc-evos"></dl></details>
+  </div>
+  <div role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden>
+    <p class="note">One row per turn. Playing a column with <kbd>C</kbd> lets you hear a trait change over the whole run. Like the Evos sheet, it holds still while you are inside it during a run.</p>
+    <div class="sheet"><table role="grid" id="grid-history" aria-labelledby="cap-history" aria-readonly="true"><caption id="cap-history">History</caption><thead></thead><tbody></tbody></table></div>
+    <details><summary>What the History columns mean</summary><dl class="coldesc" id="desc-history"></dl></details>
+  </div>
+
+  <p class="cellnow" id="cellNow">Current cell: none</p>
+  <div class="toolbar" id="sheetTools">
+    <button type="button" id="playCol">Play this column</button>
+    <button type="button" id="playRow">Play this row</button>
+    <button type="button" id="stopSound">Stop the sound</button>
+    <button type="button" id="describeCell">Describe this cell</button>
+    <button type="button" id="csvBtn">Download this sheet</button>
+    <button type="button" id="resetSheet">Reset this sheet to the defaults</button>
+  </div>
+  <p class="note" id="editHint">To change a value, move to it and press <kbd>Enter</kbd>, type the new number, and press <kbd>Enter</kbd> again. <kbd>Escape</kbd> cancels.</p>
+  <p class="err" id="editErr" role="alert"></p>
+
+  <h3 id="keysH">Spreadsheet keys</h3>
+  <dl class="keys">
+    <dt><kbd>Tab</kbd></dt><dd>Into and out of a sheet. A sheet remembers your place.</dd>
+    <dt>Arrow keys</dt><dd>Move one cell and play its tone.</dd>
+    <dt><kbd>Home</kbd>, <kbd>End</kbd></dt><dd>First or last cell in the row. With <kbd>Ctrl</kbd>: first or last cell in the sheet.</dd>
+    <dt><kbd>Page Up</kbd>, <kbd>Page Down</kbd></dt><dd>Up or down ten rows.</dd>
+    <dt><kbd>Enter</kbd> or <kbd>F2</kbd></dt><dd>Change the value (Dimensions and Life rules). On the Evos and History sheets, describe the row.</dd>
+    <dt>A number key</dt><dd>Start typing a new value straight away.</dd>
+    <dt><kbd>Space</kbd></dt><dd>Switch an On or Off rule; anywhere else, play the cell's tone again.</dd>
+    <dt><kbd>C</kbd></dt><dd>Play the whole column, top to bottom.</dd>
+    <dt><kbd>R</kbd></dt><dd>Play the whole row, left to right.</dd>
+    <dt><kbd>D</kbd></dt><dd>Describe the cell: what the column means and where the value sits in its range.</dd>
+    <dt><kbd>Escape</kbd></dt><dd>Stop the sound, or cancel a change.</dd>
+  </dl>
+</section>
+
+<section class="card" aria-labelledby="tryH">
+  <h2 id="tryH">Things to try</h2>
+  <ol>
+    <li>Set <b>Mutation</b> to 0 for every trait and restart. Can the Evos still reach the targets? What is left for selection to work on?</li>
+    <li>Partway through a run, move the <b>Target</b> for Sides from 7 to 3. How many turns does the population take to follow?</li>
+    <li>Turn <b>Budding</b> off, so Evos can only mate. Compare their average size with a run where budding is on. Why might Evos that must share a location to have kids stay smaller?</li>
+    <li>With mating only, raise <b>Gestation</b> from 2 to 4. What happens, and why does a long pregnancy cost more when parents die often?</li>
+    <li>Set <b>Health change per turn</b> to &minus;3 and <b>Attack chance</b> to 0.3. Who survives in a world where the only food is each other?</li>
+    <li>Raise <b>Selection strength</b> to 0.3 for every trait. Does stronger selection make evolution faster, or does it end the run?</li>
+    <li>Turn <b>Killing</b> off, then turn <b>Bigger Evos win fights</b> on and off with killing back on. What happens to size each time?</li>
+  </ol>
+</section>
+
+<section class="card" aria-labelledby="aboutH">
+  <h2 id="aboutH">About the model</h2>
+  <p>Every trait is a whole number from 1 to 10. Position is a trait like any other: kids are born where their parent lives, give or take their position mutation, so position mutation is also how a population spreads out. Two Evos share a location when their X, Y and Z are all the same.</p>
+  <h3>One turn, in order</h3>
+  <ol>
+    <li><b>Age and food.</b> Every Evo gets one turn older and gains the <b>Health change per turn</b>.</li>
+    <li><b>Fights.</b> With <b>Killing</b> on, each Evo that shares its location attacks another one there with the <b>Attack chance</b>. One of the two dies; the winner takes the <b>Health from a kill</b> share of the loser's health.</li>
+    <li><b>Starting kids.</b> An Evo with enough health may start kids with the <b>Reproduction chance</b>: with a partner in its location if <b>Mating</b> is on, or alone if <b>Budding</b> is on. It pays the health cost now, and the kids arrive after the <b>Gestation</b>.</li>
+    <li><b>Deaths.</b> Each Evo faces four risks, each rolled separately: selection, crowding, low health and old age.</li>
+    <li><b>Births.</b> Kids whose gestation is over are born, unless the population is at its limit.</li>
+  </ol>
+  <h3>Selection</h3>
+  <p>For each trait, the chance of dying from selection is 0 at the target and climbs along a bell-shaped curve to the <b>Selection strength</b> far from it. The <b>Tolerance</b> is the width of that curve: at one tolerance away from the target, an Evo faces about 39% of the full strength. The five traits are rolled one after another, so an Evo far from every target faces all five risks.</p>
+  <h3>Crowding</h3>
+  <p>Size is the amount of space an Evo takes up. If the sizes of the Evos in one location add up to more than the <b>Space per location</b>, each of them risks dying by the share the location is overfull: a location holding twice its space gives each Evo there a one-in-two chance.</p>
+  <h3>Two things added to make the world work</h3>
+  <p>The rules asked for (selection, health and age, mutation, gestation, mating, and killing for health) would on their own let a population grow without limit or starve. So the model adds a <b>Population limit</b>, the most Evos the world can hold, and a <b>Health change per turn</b>, which is food from the world rather than from other Evos. Set the health change below 0 and killing becomes the only way to eat.</p>
+  <h3>What the default rules do</h3>
+  <p>The defaults were run 100 times for 300 turns each. None of those runs died out. The population fills the world within about 50 turns and then stays at its limit, so from then on the number of Evos stays flat and what changes is which Evos survive. On average the population reached its position target, to within one step, by about turn 150, and its sides and size targets by about turn 230. With mating only, 1 run in 40 died out; with budding only, none did.</p>
+</section>
+</main>
+
+<footer>
+  <p><a href="../">Back to all psychology activities</a></p>
+  <p>One self-contained page: nothing to install, and nothing you do here is sent anywhere.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+/* ==== ENGINE START ==== */
+/* The simulation itself. No DOM in here, on purpose: the same code runs in the
+   page and in a headless calibration script, so the defaults below are the
+   ones that were measured.
+
+   An Evo has five traits, each a whole number from 1 to 10:
+     x, y, z  where it lives. Two Evos with the same x, y and z share a
+              location, and only Evos that share a location can mate or fight.
+     sides    1 is a dot, 2 a line, 3 a triangle ... 10 a decagon.
+     size     how much of a location's space it takes up.
+   A whole-number grid is what makes "the same location" mean something: in a
+   continuous space two Evos would never be in exactly the same place. */
+
+const TRAITS = [
+  {key: "x",     name: "X position", short: "X"},
+  {key: "y",     name: "Y position", short: "Y"},
+  {key: "z",     name: "Z position", short: "Z"},
+  {key: "sides", name: "Sides",      short: "Sides"},
+  {key: "size",  name: "Size",       short: "Size"}
+];
+const TRAIT_MIN = 1, TRAIT_MAX = 10;
+
+/* Columns of the Dimensions sheet: one set of these per trait. */
+const DIM_COLS = [
+  {key: "start",     label: "Start",              min: 1,   max: 10, step: 0.1,  newRun: true,
+   desc: "Average value of the first Evos. Used when a new run starts."},
+  {key: "startSd",   label: "Start spread",       min: 0,   max: 5,  step: 0.1,  newRun: true,
+   desc: "How varied the first Evos are around the start value (standard deviation). Used when a new run starts."},
+  {key: "target",    label: "Target",             min: 1,   max: 10, step: 0.1,
+   desc: "The value where an Evo is safest from selection."},
+  {key: "strength",  label: "Selection strength", min: 0,   max: 1,  step: 0.01,
+   desc: "Chance per turn of dying from selection on this trait, for an Evo far from the target. 0 turns selection off for this trait."},
+  {key: "tolerance", label: "Tolerance",          min: 0.1, max: 10, step: 0.1,
+   desc: "How far from the target an Evo can be before the risk climbs. It is the standard deviation of the survival curve."},
+  {key: "mutation",  label: "Mutation",           min: 0,   max: 3,  step: 0.05,
+   desc: "How different kids can be from their parents on this trait (standard deviation, in steps). 0 means kids copy exactly."}
+];
+
+const DIM_DEFAULTS = {
+  x:     {start: 3, startSd: 0.7, target: 7, strength: 0.05, tolerance: 3, mutation: 0.5},
+  y:     {start: 3, startSd: 0.7, target: 7, strength: 0.05, tolerance: 3, mutation: 0.5},
+  z:     {start: 3, startSd: 0.7, target: 7, strength: 0.05, tolerance: 3, mutation: 0.5},
+  sides: {start: 2, startSd: 0.7, target: 7, strength: 0.05, tolerance: 3, mutation: 0.5},
+  size:  {start: 3, startSd: 0.7, target: 6, strength: 0.05, tolerance: 3, mutation: 0.5}
+};
+
+/* Rows of the Life rules sheet. bool rows hold 0 (off) or 1 (on). */
+const LIFE = [
+  {key: "startPop",  label: "Starting Evos",               min: 2,   max: 200,  step: 1,    int: true, newRun: true,
+   desc: "How many Evos a new run starts with, up to the population limit."},
+  {key: "maxPop",    label: "Population limit",            min: 10,  max: 1000, step: 1,    int: true,
+   desc: "The most Evos the world can hold (1000 at most, so the page stays responsive). While it is full, no kids are born; the History sheet counts them as births blocked."},
+  {key: "space",     label: "Space per location",          min: 1,   max: 100,  step: 1,
+   desc: "How much total size fits in one location. Past this, every Evo there has a chance of dying from crowding, which grows the more crowded it gets."},
+  {key: "lifespan",  label: "Lifespan (turns)",            min: 2,   max: 500,  step: 1,    int: true,
+   desc: "Half of Evos die of old age by this age if nothing kills them first. The risk climbs steeply near it."},
+  {key: "healthRisk",label: "Low-health risk",             min: 0,   max: 1,    step: 0.01,
+   desc: "Chance per turn of dying for an Evo with almost no health. It is a quarter of this at 30 health and about 3% of it at 60. An Evo at 0 health dies."},
+  {key: "food",      label: "Health change per turn",      min: -20, max: 20,   step: 1,
+   desc: "Health every Evo gains each turn. A negative number makes them lose health, so only killing keeps them alive."},
+  {key: "newborn",   label: "Newborn health",              min: 1,   max: 100,  step: 1,
+   desc: "Health a kid has when it is born. The first Evos of a run start with this too."},
+  {key: "asexual",   label: "Budding (one parent)",        bool: true,
+   desc: "On: an Evo can have kids alone, copies of itself with mutation."},
+  {key: "sexual",    label: "Mating (two parents)",        bool: true,
+   desc: "On: two Evos in the same location can have kids together. Each kid takes each trait from one parent or the other, then mutates. With budding also on, an Evo with a partner in its location mates instead of budding."},
+  {key: "repro",     label: "Reproduction chance",         min: 0,   max: 1,    step: 0.01,
+   desc: "Chance per turn that an Evo able to reproduce tries to."},
+  {key: "readyAt",   label: "Health needed to reproduce",  min: 0,   max: 100,  step: 1,
+   desc: "An Evo needs at least this much health, and more than the cost below, to start kids."},
+  {key: "cost",      label: "Health cost of reproducing",  min: 0,   max: 100,  step: 1,
+   desc: "Health the carrying Evo spends when kids are started."},
+  {key: "gestation", label: "Gestation (turns)",           min: 0,   max: 50,   step: 1,    int: true,
+   desc: "Turns between starting kids and their birth. If the carrier dies first, the kids are lost. A carrier cannot start more kids until these are born."},
+  {key: "litter",    label: "Kids per birth",              min: 1,   max: 10,   step: 1,    int: true,
+   desc: "How many kids each birth produces."},
+  {key: "killing",   label: "Killing",                     bool: true,
+   desc: "On: Evos that share a location can fight. The loser dies and the winner takes some of its health."},
+  {key: "attack",    label: "Attack chance",               min: 0,   max: 1,    step: 0.01,
+   desc: "Chance per turn that an Evo attacks another Evo in its location, if there is one."},
+  {key: "killGain",  label: "Health from a kill (%)",      min: 0,   max: 100,  step: 1,
+   desc: "Share of the loser's health that the winner gains."},
+  {key: "bigWins",   label: "Bigger Evos win fights",      bool: true,
+   desc: "On: the chance of winning a fight is in proportion to size, so a size 6 beats a size 2 three times in four. Off: every fight is a coin toss."}
+];
+const LIFE_DEFAULTS = {
+  startPop: 80, maxPop: 300, space: 15, lifespan: 30, healthRisk: 0.3, food: 4,
+  newborn: 60, asexual: 1, sexual: 1, repro: 0.35, readyAt: 40, cost: 15,
+  gestation: 2, litter: 3, killing: 1, attack: 0.03, killGain: 50, bigWins: 1
+};
+
+function defaultParams(){
+  const dims = {};
+  TRAITS.forEach(t => { dims[t.key] = Object.assign({}, DIM_DEFAULTS[t.key]); });
+  return {dims: dims, life: Object.assign({}, LIFE_DEFAULTS)};
+}
+
+/* ---- seeded random numbers, so a run can be repeated exactly ---- */
+function makeRng(seed){
+  let a = seed >>> 0, spare = null;
+  function next(){
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function normal(){
+    if(spare !== null){ const s = spare; spare = null; return s; }
+    let u = 0, v = 0;
+    while(u === 0) u = next();
+    v = next();
+    const r = Math.sqrt(-2 * Math.log(u)), th = 2 * Math.PI * v;
+    spare = r * Math.sin(th);
+    return r * Math.cos(th);
+  }
+  function pick(list){ return list[Math.floor(next() * list.length)]; }
+  function shuffle(list){
+    for(let i = list.length - 1; i > 0; i--){
+      const j = Math.floor(next() * (i + 1));
+      const t = list[i]; list[i] = list[j]; list[j] = t;
+    }
+    return list;
+  }
+  return {next: next, normal: normal, pick: pick, shuffle: shuffle};
+}
+
+function clampTrait(v){ return Math.max(TRAIT_MIN, Math.min(TRAIT_MAX, v)); }
+function locKey(e){ return (e.x - 1) * 100 + (e.y - 1) * 10 + (e.z - 1); }
+
+/* ---- the parts of the risk of dying, each a chance per turn ---- */
+function selectionRisk(v, d){
+  if(!(d.strength > 0)) return 0;
+  const off = v - d.target, tol = Math.max(0.1, d.tolerance);
+  return d.strength * (1 - Math.exp(-(off * off) / (2 * tol * tol)));
+}
+function crowdingRisk(totalSize, space){
+  return totalSize > space ? 1 - space / totalSize : 0;
+}
+function healthRisk(h, L){
+  if(h <= 0) return 1;
+  const lack = 1 - Math.min(100, h) / 100;
+  return L.healthRisk * lack * lack * lack * lack;
+}
+/* Weibull ageing with shape 5: almost nothing while young, then steep. The
+   lifespan is the median, so lambda = lifespan / ln(2)^(1/5). */
+const AGE_SHAPE = 5;
+function ageRisk(age, L){
+  const lam = Math.max(1, L.lifespan) / Math.pow(Math.LN2, 1 / AGE_SHAPE);
+  const h0 = Math.pow(age / lam, AGE_SHAPE), h1 = Math.pow((age + 1) / lam, AGE_SHAPE);
+  return 1 - Math.exp(-(h1 - h0));
+}
+/* The combined chance of dying next turn from everything but fights, for the
+   Evos sheet. crowdSize is the total size in the Evo's location. */
+function riskOf(e, P, crowdSize){
+  let live = 1;
+  TRAITS.forEach(t => { live *= 1 - selectionRisk(e[t.key], P.dims[t.key]); });
+  live *= 1 - crowdingRisk(crowdSize, P.life.space);
+  /* next turn's health and age: food arrives before anyone can die */
+  live *= 1 - healthRisk(Math.max(0, Math.min(100, e.health + P.life.food)), P.life);
+  live *= 1 - ageRisk(e.age, P.life);
+  return 1 - live;
+}
+
+function makeEvo(sim, traits, health, age, gen, parents){
+  const e = {id: sim.nextId++, health: health, age: age, gen: gen, kills: 0, kids: 0,
+             parents: parents, born: sim.turn, preg: null, dead: null};
+  TRAITS.forEach(t => { e[t.key] = traits[t.key]; });
+  return e;
+}
+
+/* A kid's traits: each from one parent or the other (or the only parent), then
+   a mutation step, rounded to a whole number and reflected off the ends of the
+   range so values do not pile up at 1 and 10. */
+function inherit(sim, P, a, b){
+  const kid = {};
+  TRAITS.forEach(t => {
+    const base = b ? (sim.rng.next() < 0.5 ? a[t.key] : b[t.key]) : a[t.key];
+    const sd = P.dims[t.key].mutation;
+    let v = Math.round(base + (sd > 0 ? sim.rng.normal() * sd : 0));
+    if(v < TRAIT_MIN) v = 2 * TRAIT_MIN - v;
+    if(v > TRAIT_MAX) v = 2 * TRAIT_MAX - v;
+    kid[t.key] = clampTrait(v);
+  });
+  return kid;
+}
+
+function newSim(P, seed){
+  const sim = {turn: 0, nextId: 1, evos: [], history: [], seed: seed >>> 0,
+               rng: makeRng(seed), over: null, last: null,
+               totals: {born: 0, killed: 0, dSel: 0, dCrowd: 0, dHealth: 0, dAge: 0, lost: 0, blocked: 0}};
+  /* Never more founders than the world can hold. */
+  const L = P.life, n = Math.round(Math.min(L.startPop, L.maxPop));
+  for(let i = 0; i < n; i++){
+    const traits = {};
+    TRAITS.forEach(t => {
+      const d = P.dims[t.key];
+      traits[t.key] = clampTrait(Math.round(d.start + sim.rng.normal() * d.startSd));
+    });
+    /* Spread the first ages out, or the whole founding generation reaches
+       old age on the same turn and dies in one wave. */
+    const age = Math.floor(sim.rng.next() * (L.lifespan / 2 + 1));
+    sim.evos.push(makeEvo(sim, traits, L.newborn, age, 0, []));
+  }
+  sim.last = emptyEvents();
+  sim.lastDead = [];
+  record(sim, P);
+  return sim;
+}
+
+function emptyEvents(){
+  return {born: 0, killed: 0, dSel: 0, dCrowd: 0, dHealth: 0, dAge: 0, lost: 0, blocked: 0, started: 0};
+}
+
+/* A random Evo from list, other than a, that passes ok(); null if none does.
+   A few random draws first, and a full filter only if they all miss: still a
+   fair draw, without costing the square of the crowd every time a thousand
+   Evos pile into one location. */
+function pickOther(rng, list, a, ok){
+  for(let tries = 0; tries < 8; tries++){
+    const o = list[Math.floor(rng.next() * list.length)];
+    if(o !== a && ok(o)) return o;
+  }
+  const c = list.filter(o => o !== a && ok(o));
+  return c.length ? rng.pick(c) : null;
+}
+
+function groupByLocation(evos){
+  const g = new Map();
+  evos.forEach(e => {
+    if(e.dead) return;
+    const k = locKey(e);
+    let list = g.get(k);
+    if(!list){ list = []; g.set(k, list); }
+    list.push(e);
+  });
+  return g;
+}
+
+function stepSim(sim, P){
+  if(sim.over) return sim.last;
+  const L = P.life, rng = sim.rng, ev = emptyEvents();
+  sim.turn++;
+
+  /* 1. everyone ages a turn and eats (or starves) */
+  sim.evos.forEach(e => {
+    e.age++;
+    e.health = Math.max(0, Math.min(100, e.health + L.food));
+  });
+
+  /* 2. fights, between Evos that share a location */
+  let groups = groupByLocation(sim.evos);
+  if(L.killing && L.attack > 0){
+    rng.shuffle(sim.evos.slice()).forEach(a => {
+      if(a.dead) return;
+      const here = groups.get(locKey(a));
+      if(!here || here.length < 2) return;
+      if(rng.next() >= L.attack) return;
+      const b = pickOther(rng, here, a, o => !o.dead);
+      if(!b) return;
+      const pA = L.bigWins ? a.size / (a.size + b.size) : 0.5;
+      const win = rng.next() < pA ? a : b, lose = win === a ? b : a;
+      lose.dead = "killed";
+      ev.killed++;
+      if(lose.preg) ev.lost += lose.preg.kids.length;
+      win.health = Math.min(100, win.health + lose.health * L.killGain / 100);
+      win.kills++;
+    });
+  }
+
+  /* 3. starting kids, by mating with a partner in the same location or by
+        budding alone */
+  if((L.asexual || L.sexual) && L.repro > 0){
+    groups = groupByLocation(sim.evos);
+    rng.shuffle(sim.evos.slice()).forEach(a => {
+      if(a.dead || a.preg) return;
+      if(a.health < L.readyAt || a.health <= L.cost) return;
+      if(rng.next() >= L.repro) return;
+      let mate = null;
+      if(L.sexual){
+        const here = groups.get(locKey(a));
+        if(here && here.length > 1) mate = pickOther(rng, here, a, o => !o.dead && !o.preg);
+      }
+      if(!mate && !L.asexual) return;
+      a.health -= L.cost;
+      const kids = [];
+      for(let k = 0; k < L.litter; k++) kids.push(inherit(sim, P, a, mate));
+      a.preg = {due: sim.turn + Math.round(L.gestation), kids: kids, mate: mate ? mate.id : null,
+                gen: Math.max(a.gen, mate ? mate.gen : 0) + 1};
+      ev.started++;
+    });
+  }
+
+  /* 4. deaths from selection, crowding, low health and old age. Each is
+        rolled on its own, in that order, so every death has one cause. */
+  groups = groupByLocation(sim.evos);
+  const crowd = new Map();
+  groups.forEach((list, k) => {
+    let s = 0;
+    list.forEach(e => { s += e.size; });
+    crowd.set(k, s);
+  });
+  sim.evos.forEach(e => {
+    if(e.dead) return;
+    let cause = null;
+    for(let i = 0; i < TRAITS.length && !cause; i++){
+      if(rng.next() < selectionRisk(e[TRAITS[i].key], P.dims[TRAITS[i].key])) cause = "selection";
+    }
+    if(!cause && rng.next() < crowdingRisk(crowd.get(locKey(e)), L.space)) cause = "crowding";
+    if(!cause && rng.next() < healthRisk(e.health, L)) cause = "health";
+    if(!cause && rng.next() < ageRisk(e.age - 1, L)) cause = "age";
+    if(cause){
+      e.dead = cause;
+      if(cause === "selection") ev.dSel++;
+      else if(cause === "crowding") ev.dCrowd++;
+      else if(cause === "health") ev.dHealth++;
+      else ev.dAge++;
+      if(e.preg) ev.lost += e.preg.kids.length;
+    }
+  });
+  sim.lastDead = sim.evos.filter(e => e.dead).map(e => ({id: e.id, cause: e.dead}));
+  sim.evos = sim.evos.filter(e => !e.dead);
+
+  /* 5. births, from carriers whose gestation is over. When there is not room
+        for every kid, which ones are born is decided at random: in list
+        order, the oldest lineages would always be first in the queue. */
+  const due = [];
+  sim.evos.forEach(a => {
+    if(!a.preg || sim.turn < a.preg.due) return;
+    a.preg.kids.forEach(kid => { due.push({carrier: a, kid: kid, preg: a.preg}); });
+    a.preg = null;
+  });
+  const room = Math.max(0, L.maxPop - sim.evos.length);
+  if(due.length > room){ rng.shuffle(due); ev.blocked += due.length - room; }
+  due.slice(0, room).forEach(d => {
+    const parents = d.preg.mate ? [d.carrier.id, d.preg.mate] : [d.carrier.id];
+    sim.evos.push(makeEvo(sim, d.kid, L.newborn, 0, d.preg.gen, parents));
+    d.carrier.kids++;
+    ev.born++;
+  });
+
+  Object.keys(sim.totals).forEach(k => { sim.totals[k] += ev[k]; });
+  sim.last = ev;
+  record(sim, P);
+  if(!sim.evos.length) sim.over = "extinct";
+  return ev;
+}
+
+function means(evos){
+  const m = {health: 0, age: 0};
+  TRAITS.forEach(t => { m[t.key] = 0; });
+  if(!evos.length) return null;
+  evos.forEach(e => {
+    TRAITS.forEach(t => { m[t.key] += e[t.key]; });
+    m.health += e.health; m.age += e.age;
+  });
+  Object.keys(m).forEach(k => { m[k] /= evos.length; });
+  return m;
+}
+
+function record(sim, P){
+  const ev = sim.last, m = means(sim.evos);
+  const row = {turn: sim.turn, pop: sim.evos.length, born: ev.born, killed: ev.killed,
+               dSel: ev.dSel, dCrowd: ev.dCrowd, dHealth: ev.dHealth, dAge: ev.dAge,
+               lost: ev.lost, blocked: ev.blocked};
+  TRAITS.forEach(t => { row["m_" + t.key] = m ? m[t.key] : null; });
+  row.m_health = m ? m.health : null;
+  sim.history.push(row);
+}
+/* ==== ENGINE END ==== */
+
+/* ============ display names ============ */
+const SHAPES = ["dot", "line", "triangle", "square", "pentagon", "hexagon", "heptagon", "octagon", "nonagon", "decagon"];
+const COLOURS = ["red", "orange", "amber", "yellow", "lime", "green", "teal", "blue", "indigo", "violet"];
+const CAUSES = {selection: "selection, being too far from a target", crowding: "crowding", health: "low health",
+                age: "old age", killed: "losing a fight"};
+const el = id => document.getElementById(id);
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+}
+/* Parameters print as typed: 0.05, 3, 0.5. Floating-point noise is trimmed. */
+function fmtNum(v){
+  if(v === null || v === undefined || Number.isNaN(v)) return "";
+  return String(Math.round(v * 10000) / 10000);
+}
+function fix(v, dp){ return v === null || v === undefined ? "" : v.toFixed(dp); }
+function shapeName(s){ return SHAPES[s - 1]; }
+function shapeLabel(s){ return SHAPES[s - 1] + " (" + s + (s === 1 ? " side" : " sides") + ", " + COLOURS[s - 1] + ")"; }
+function plural(n, one, many){ return n + " " + (n === 1 ? one : (many || one + "s")); }
+
+/* ============ state ============ */
+let P = defaultParams();
+let seed = randomSeed();
+let sim = newSim(P, seed);
+let mode = null;            /* null, "play" or "run" */
+let speed = 5;
+let picked = null;          /* id of the Evo ringed in the drawing */
+let pickedDeath = null;     /* {id, turn, cause} once the picked Evo has died */
+function randomSeed(){ return 1 + Math.floor(Math.random() * 99999); }
+function running(){ return mode !== null; }
+
+/* Locations change only when a turn runs, so group once per turn. */
+let groupCache = {turn: -1, run: null, groups: null, crowd: null};
+function groupsNow(){
+  if(groupCache.turn !== sim.turn || groupCache.run !== sim){
+    const g = groupByLocation(sim.evos), crowd = new Map();
+    g.forEach((list, k) => { crowd.set(k, list.reduce((a, e) => a + e.size, 0)); });
+    groupCache = {turn: sim.turn, run: sim, groups: g, crowd: crowd};
+  }
+  return groupCache;
+}
+function riskPct(e){ return 100 * riskOf(e, P, groupsNow().crowd.get(locKey(e)) || 0); }
+function othersHere(e){ const l = groupsNow().groups.get(locKey(e)); return l ? l.length - 1 : 0; }
+function findEvo(id){ for(const e of sim.evos) if(e.id === id) return e; return null; }
+function currentMean(key){ const h = sim.history[sim.history.length - 1]; return h ? h["m_" + key] : null; }
+
+/* ============ announcements ============
+   One polite status region. Clearing it first means the same sentence twice in
+   a row is still read twice. Nothing on the page that redraws every turn is a
+   live region: that would read the whole population out on every frame. */
+let liveTimer = null;
+function announce(msg, opts){
+  const live = el("live");
+  clearTimeout(liveTimer);
+  live.textContent = "";
+  liveTimer = setTimeout(() => { live.textContent = msg; }, 50);
+  if(!(opts && opts.noSpeech)) Speech.say(msg);
+}
+
+/* ============ sound ============
+   Pitch is logarithmic in frequency, the way hearing works: each step up the
+   range is the same musical interval. Tones only ever start from something
+   the user did, or from "Listen while playing", which they switched on. */
+const Sound = {
+  ctx: null, out: null, noise: null, on: true, vol: 0.3, low: 220, high: 1760,
+  nodes: [], timers: [], onStop: null,
+  ensure(){
+    if(!this.ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      try{ this.ctx = new AC(); }catch(err){ return null; }
+      this.out = this.ctx.createGain();
+      this.out.gain.value = this.vol;
+      this.out.connect(this.ctx.destination);
+    }
+    if(this.ctx.state === "suspended") this.ctx.resume();
+    return this.ctx;
+  },
+  setVolume(v){ this.vol = v; if(this.out) this.out.gain.value = v; },
+  freqAt(t){
+    t = Math.max(0, Math.min(1, t));
+    return this.low * Math.pow(this.high / this.low, t);
+  },
+  note(freq, start, dur, type, level){
+    const ctx = this.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "triangle";
+    o.frequency.setValueAtTime(freq, start);
+    const peak = level === undefined ? 1 : level;
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(peak, start + 0.008);
+    g.gain.setValueAtTime(peak, start + Math.max(0.012, dur - 0.035));
+    g.gain.linearRampToValueAtTime(0, start + dur);
+    o.connect(g); g.connect(this.out);
+    o.start(start); o.stop(start + dur + 0.02);
+    this.nodes.push(o);
+    o.onended = () => { const i = this.nodes.indexOf(o); if(i >= 0) this.nodes.splice(i, 1); g.disconnect(); };
+  },
+  /* Higher pitches sound louder at the same level, so they are played a little
+     softer to keep a value's loudness from saying anything. */
+  levelAt(t){ return 1 - 0.35 * Math.max(0, Math.min(1, t)); },
+  tone(t, dur){
+    if(!this.on) return;
+    const ctx = this.ensure(); if(!ctx) return;
+    this.stop();
+    this.note(this.freqAt(t), ctx.currentTime + 0.005, dur || 0.15, "triangle", this.levelAt(t));
+  },
+  /* The edge of a sheet: a short burst of noise, so it can never be mistaken
+     for a value, whatever pitch range is set. */
+  bump(){
+    if(!this.on) return;
+    const ctx = this.ensure(); if(!ctx) return;
+    if(!this.noise){
+      const n = Math.floor(ctx.sampleRate * 0.05), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+      for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      this.noise = buf;
+    }
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = this.noise; f.type = "lowpass"; f.frequency.value = 1200; g.gain.value = 0.9;
+    src.connect(f); f.connect(g); g.connect(this.out);
+    src.start();
+  },
+  /* Play ts (each 0..1) one after another. onNote(i) fires as note i sounds,
+     so the sheet can show which cell is playing. */
+  sequence(ts, onNote, onDone){
+    if(!this.on){ announce("Tones are switched off. Turn on Play a tone for each number to hear them."); return 0; }
+    const ctx = this.ensure();
+    if(!ctx){ announce("This browser cannot play sound."); return 0; }
+    this.stop();
+    const step = ts.length > 60 ? 0.085 : 0.15, dur = step * 0.8, t0 = ctx.currentTime + 0.6;
+    ts.forEach((t, i) => {
+      if(t === null) return;
+      this.note(this.freqAt(t), t0 + i * step, dur, "triangle", this.levelAt(t));
+    });
+    ts.forEach((t, i) => {
+      this.timers.push(setTimeout(() => { if(onNote) onNote(i); }, 600 + i * step * 1000));
+    });
+    this.timers.push(setTimeout(() => { this.timers = []; if(onDone) onDone(); }, 600 + ts.length * step * 1000 + 50));
+    this.onStop = onDone || null;
+    return ts.length * step;
+  },
+  stop(){
+    this.nodes.slice().forEach(o => { try{ o.stop(); }catch(err){} });
+    this.nodes = [];
+    this.timers.forEach(clearTimeout);
+    this.timers = [];
+    const done = this.onStop; this.onStop = null;
+    if(done) done();
+  }
+};
+
+const Speech = {
+  on: false,
+  say(text){
+    if(!this.on || !("speechSynthesis" in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    }catch(err){}
+  }
+};
+
+/* ============ the three-dimensional space ============
+   Hand-rolled: a yaw and pitch orbit, a perspective divide and a painter's
+   sort. The world runs 1 to 10 on each axis, centred on 5.5. */
+const cam = {yaw: -0.65, pitch: -0.42, view: "angle", spin: false};
+const VIEWS = {
+  angle: {yaw: -0.65, pitch: -0.42, say: "Angled view, from above and in front."},
+  front: {yaw: 0, pitch: 0, say: "Front view. X runs left to right and Y bottom to top; Z goes away from you."},
+  side:  {yaw: -Math.PI / 2, pitch: 0, say: "Side view. Z runs left to right and Y bottom to top; X comes toward you."},
+  top:   {yaw: 0, pitch: -Math.PI / 2 + 0.0001, say: "Top view, looking down. X runs left to right and Z bottom to top; higher Y is nearer to you."}
+};
+const DIST = 40;
+let VIEWBOX = {w: 640, h: 440, scale: 30};
+let drawn = [];             /* screen positions from the last draw, for clicks */
+
+/* The viewBox is kept the same size as the element, so 14px labels stay 14px
+   on a phone instead of shrinking with the drawing. */
+function fitSpace(){
+  const svg = el("space");
+  const w = Math.max(260, Math.round(svg.getBoundingClientRect().width || 640));
+  const h = Math.round(Math.min(560, Math.max(320, w * 0.72)));
+  VIEWBOX = {w: w, h: h, scale: VIEWBOX.scale, fitPitch: null};
+  svg.setAttribute("viewBox", [-w / 2, -h / 2 + 8, w, h].join(" "));
+  svg.style.height = h + "px";
+  fitScale();
+}
+/* The largest scale at which the cube and its labels fit the frame at this
+   tilt, whichever way it is turned. It depends on the tilt alone, so a spin
+   (which only turns) never makes the drawing grow and shrink. */
+function fitScale(){
+  if(VIEWBOX.fitPitch === cam.pitch) return;
+  const keep = cam.yaw;
+  VIEWBOX.scale = 1;
+  let mx = 0, my = 0;
+  for(let i = 0; i < 72; i++){
+    cam.yaw = i * Math.PI / 36;
+    [[1,1,1],[10,1,1],[10,1,10],[1,1,10],[1,10,1],[10,10,1],[10,10,10],[1,10,10]].forEach(c => {
+      const p = project(c[0], c[1], c[2]);
+      mx = Math.max(mx, Math.abs(p.x)); my = Math.max(my, Math.abs(p.y));
+    });
+  }
+  cam.yaw = keep;
+  VIEWBOX.scale = Math.max(12, Math.min((VIEWBOX.w / 2 - 44) / mx, (VIEWBOX.h / 2 - 34) / my));
+  VIEWBOX.fitPitch = cam.pitch;
+}
+function project(x, y, z){
+  const X0 = x - 5.5, Y0 = y - 5.5, Z0 = z - 5.5;
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+  const X1 = X0 * cy - Z0 * sy, Z1 = X0 * sy + Z0 * cy;
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const Y2 = Y0 * cp - Z1 * sp, D = Y0 * sp + Z1 * cp;
+  const f = DIST / (DIST + D);
+  return {x: X1 * f * VIEWBOX.scale, y: -Y2 * f * VIEWBOX.scale, d: D, f: f};
+}
+const n1 = v => Math.round(v * 10) / 10;
+function polyPoints(cx, cy, r, n){
+  const a0 = -Math.PI / 2 + (n % 2 === 0 ? Math.PI / n : 0), pts = [];
+  for(let k = 0; k < n; k++){
+    const a = a0 + 2 * Math.PI * k / n;
+    pts.push(n1(cx + r * Math.cos(a)) + "," + n1(cy + r * Math.sin(a)));
+  }
+  return pts.join(" ");
+}
+/* One Evo's shape, centred on cx, cy with circumradius r. */
+function shapeSvg(sides, cx, cy, r){
+  if(sides === 1) return '<circle class="evo s1" cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + n1(Math.max(2.5, r * 0.8)) + '"/>';
+  if(sides === 2){
+    const dx = r * 0.87, dy = r * 0.5, w = Math.max(2.5, r * 0.42);
+    const seg = ' x1="' + n1(cx - dx) + '" y1="' + n1(cy + dy) + '" x2="' + n1(cx + dx) + '" y2="' + n1(cy - dy) + '"';
+    return '<line class="lineu"' + seg + ' stroke-width="' + n1(w + 2.6) + '"/><line class="linec s2"' + seg + ' stroke-width="' + n1(w) + '"/>';
+  }
+  return '<polygon class="evo s' + sides + '" points="' + polyPoints(cx, cy, r, sides) + '"/>';
+}
+function evoRadius(size, f){ return Math.max(3, (0.09 + 0.03 * size) * VIEWBOX.scale * f); }
+
+function spaceMarkup(){
+  const out = [];
+  /* floor grid, at Y = 1 */
+  for(let i = 1; i <= 10; i++){
+    const a = project(i, 1, 1), b = project(i, 1, 10), c = project(1, 1, i), d = project(10, 1, i);
+    out.push('<line class="floor" x1="' + n1(a.x) + '" y1="' + n1(a.y) + '" x2="' + n1(b.x) + '" y2="' + n1(b.y) + '"/>');
+    out.push('<line class="floor" x1="' + n1(c.x) + '" y1="' + n1(c.y) + '" x2="' + n1(d.x) + '" y2="' + n1(d.y) + '"/>');
+  }
+  /* the cube; edges behind the middle are dashed */
+  const C = [[1,1,1],[10,1,1],[10,1,10],[1,1,10],[1,10,1],[10,10,1],[10,10,10],[1,10,10]].map(p => project(p[0], p[1], p[2]));
+  [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(e => {
+    const a = C[e[0]], b = C[e[1]], back = (a.d + b.d) / 2 > 0.6;
+    out.push('<line class="edge' + (back ? ' back' : '') + '" x1="' + n1(a.x) + '" y1="' + n1(a.y) + '" x2="' + n1(b.x) + '" y2="' + n1(b.y) + '"/>');
+  });
+
+  /* Evos, farthest first. Evos sharing a location spiral out from its centre
+     (a sunflower pattern), so a crowded location reads as a crowd. */
+  const g = groupsNow().groups, items = [];
+  g.forEach(list => {
+    const sorted = list.slice().sort((a, b) => a.id - b.id);
+    const c = project(sorted[0].x, sorted[0].y, sorted[0].z);
+    sorted.forEach((e, i) => {
+      const rad = Math.sqrt(i) * 0.16 * VIEWBOX.scale * c.f, ang = i * 2.39996;
+      items.push({e: e, x: c.x + rad * Math.cos(ang), y: c.y + rad * Math.sin(ang), d: c.d - i * 0.001, f: c.f});
+    });
+  });
+  items.sort((a, b) => b.d - a.d);
+  drawn = [];
+  items.forEach(it => {
+    const r = evoRadius(it.e.size, it.f);
+    out.push(shapeSvg(it.e.sides, it.x, it.y, r));
+    drawn.push({id: it.e.id, x: it.x, y: it.y, r: r});
+  });
+
+  /* target: a cross along each axis, a ring, and a line down to the floor */
+  const T = P.dims, tx = T.x.target, ty = T.y.target, tz = T.z.target, tp = project(tx, ty, tz), tf = project(tx, 1, tz);
+  out.push('<line class="tgt drop" x1="' + n1(tp.x) + '" y1="' + n1(tp.y) + '" x2="' + n1(tf.x) + '" y2="' + n1(tf.y) + '"/>');
+  [[0.7,0,0],[0,0.7,0],[0,0,0.7]].forEach(v => {
+    const a = project(tx - v[0], ty - v[1], tz - v[2]), b = project(tx + v[0], ty + v[1], tz + v[2]);
+    out.push('<line class="tgt" x1="' + n1(a.x) + '" y1="' + n1(a.y) + '" x2="' + n1(b.x) + '" y2="' + n1(b.y) + '"/>');
+  });
+  out.push('<circle class="tgt" cx="' + n1(tp.x) + '" cy="' + n1(tp.y) + '" r="' + n1(Math.max(8, 0.32 * VIEWBOX.scale * tp.f)) + '"/>');
+  out.push('<text class="lbl" x="' + n1(tp.x + 14) + '" y="' + n1(tp.y - 12) + '">Target</text>');
+
+  /* the picked Evo */
+  const pk = picked !== null ? drawn.find(d => d.id === picked) : null;
+  if(pk){
+    const e = findEvo(picked), fl = project(e.x, 1, e.z);
+    out.push('<line class="pickdrop" x1="' + n1(pk.x) + '" y1="' + n1(pk.y) + '" x2="' + n1(fl.x) + '" y2="' + n1(fl.y) + '"/>');
+    out.push('<circle class="pick" cx="' + n1(pk.x) + '" cy="' + n1(pk.y) + '" r="' + n1(pk.r + 6) + '"/>');
+    out.push('<text class="lbl" x="' + n1(pk.x + pk.r + 9) + '" y="' + n1(pk.y + 5) + '">Evo ' + e.id + '</text>');
+  }
+
+  out.push(axisLabels());
+  return out.join("");
+}
+/* Each axis is labelled along one of its four cube edges: for X and Z the
+   floor edge nearest the viewer, for Y the leftmost upright edge, so the
+   labels sit on the outside of the cube rather than in the crowd. An axis
+   seen end-on (Z from the front, Y from the top) gets no label. */
+function axisLabels(){
+  const centre = project(5.5, 5.5, 5.5), out = [];
+  const edges = {
+    X: [[1, 1], [1, 10], [10, 1], [10, 10]].map(c => [[1, c[0], c[1]], [10, c[0], c[1]]]),
+    Y: [[1, 1], [1, 10], [10, 1], [10, 10]].map(c => [[c[0], 1, c[1]], [c[0], 10, c[1]]]),
+    Z: [[1, 1], [1, 10], [10, 1], [10, 10]].map(c => [[c[0], c[1], 1], [c[0], c[1], 10]])
+  };
+  Object.keys(edges).forEach(name => {
+    let best = null, bestScore = Infinity;
+    edges[name].forEach(e => {
+      const a = project(e[0][0], e[0][1], e[0][2]), b = project(e[1][0], e[1][1], e[1][2]);
+      const floorOnly = name !== "Y" && (e[0][1] !== 1);
+      const score = name === "Y" ? (a.x + b.x) / 2 : (a.d + b.d) / 2 + (floorOnly ? 100 : 0);
+      if(score < bestScore){ bestScore = score; best = [a, b]; }
+    });
+    const a = best[0], b = best[1], len = Math.hypot(b.x - a.x, b.y - a.y);
+    /* seen nearly end-on: a label would only sit on top of another one */
+    if(len < 0.3 * 9 * VIEWBOX.scale) return;
+    const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
+    const out_ = (p, dist) => {
+      const dx = p.x - centre.x, dy = p.y - centre.y, l = Math.hypot(dx, dy) || 1;
+      return {x: p.x + dx / l * dist, y: p.y + dy / l * dist};
+    };
+    /* the end numbers are pushed along their own edge, so where two axes
+       meet at a corner their numbers go opposite ways instead of colliding */
+    const mid = out_({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}, 26);
+    const lo = out_({x: a.x - ux * 16, y: a.y - uy * 16}, 8), hi = out_({x: b.x + ux * 16, y: b.y + uy * 16}, 8);
+    out.push('<text class="lbl axis" text-anchor="middle" x="' + n1(mid.x) + '" y="' + n1(mid.y + 5) + '">' + name + '</text>');
+    out.push('<text class="lbl" text-anchor="middle" x="' + n1(lo.x) + '" y="' + n1(lo.y + 5) + '">1</text>');
+    out.push('<text class="lbl" text-anchor="middle" x="' + n1(hi.x) + '" y="' + n1(hi.y + 5) + '">10</text>');
+  });
+  return out.join("");
+}
+/* Swap what is drawn, never the element: it may be holding focus, and its
+   name should not be read out again every time the picture changes. */
+function drawSpace(){ fitScale(); el("space").innerHTML = '<g aria-hidden="true">' + spaceMarkup() + '</g>'; }
+
+function setView(v){
+  const V = VIEWS[v];
+  cam.yaw = V.yaw; cam.pitch = V.pitch; cam.view = v;
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v ? "true" : "false"));
+  drawSpace();
+}
+function nudge(dyaw, dpitch){
+  cam.yaw += dyaw;
+  cam.pitch = Math.max(-Math.PI / 2 + 0.0001, Math.min(Math.PI / 2 - 0.0001, cam.pitch + dpitch));
+  if(cam.view){ cam.view = null; document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", "false")); }
+  drawSpace();
+}
+let spinRaf = null, spinLast = 0;
+function setSpin(on){
+  cam.spin = on;
+  el("spinBtn").setAttribute("aria-pressed", on ? "true" : "false");
+  if(spinRaf){ cancelAnimationFrame(spinRaf); spinRaf = null; }
+  if(on){
+    spinLast = performance.now();
+    const tick = now => {
+      nudge(Math.min(0.05, (now - spinLast) / 1000 * 0.5), 0);
+      spinLast = now;
+      spinRaf = requestAnimationFrame(tick);
+    };
+    spinRaf = requestAnimationFrame(tick);
+  }
+}
+function bindSpace(){
+  const svg = el("space");
+  let drag = null;
+  svg.addEventListener("pointerdown", e => {
+    drag = {x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch, moved: false};
+    try{ svg.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  svg.addEventListener("pointermove", e => {
+    if(!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if(Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+    if(!drag.moved) return;
+    cam.yaw = drag.yaw + dx * 0.009;
+    if(e.pointerType !== "touch") cam.pitch = Math.max(-Math.PI / 2 + 0.0001, Math.min(Math.PI / 2 - 0.0001, drag.pitch - dy * 0.007));
+    if(cam.view){ cam.view = null; document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", "false")); }
+    drawSpace();
+  });
+  svg.addEventListener("pointerup", e => {
+    const wasDrag = drag && drag.moved;
+    drag = null;
+    if(wasDrag) return;
+    /* a click: pick the nearest Evo under the pointer */
+    const rect = svg.getBoundingClientRect();
+    const px = (e.clientX - rect.left) - VIEWBOX.w / 2, py = (e.clientY - rect.top) - VIEWBOX.h / 2 + 8;
+    let best = null, bestD = Infinity;
+    for(let i = drawn.length - 1; i >= 0; i--){
+      const d = Math.hypot(drawn[i].x - px, drawn[i].y - py);
+      if(d <= drawn[i].r + 4 && d < bestD){ best = drawn[i]; bestD = d; }
+    }
+    if(best) setPicked(best.id, true);
+  });
+  svg.addEventListener("pointercancel", () => { drag = null; });
+  svg.addEventListener("keydown", e => {
+    const k = {ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12]}[e.key];
+    if(!k) return;
+    e.preventDefault();
+    nudge(k[0], k[1]);
+  });
+}
+
+/* ============ the picked Evo ============ */
+function evoSentence(e){
+  const others = othersHere(e);
+  return "Evo " + e.id + ": X " + e.x + ", Y " + e.y + ", Z " + e.z + ". A " + shapeLabel(e.sides) +
+    ", size " + e.size + ". Health " + Math.round(e.health) + ", age " + e.age + ", generation " + e.gen + ". " +
+    (others ? "Shares its location with " + plural(others, "other Evo") + ". " : "Alone in its location. ") +
+    (e.preg ? plural(e.preg.kids.length, "kid") + " due in " + plural(e.preg.due - sim.turn, "turn") + ". " : "") +
+    "Risk of dying next turn, not counting fights: " + riskPct(e).toFixed(1) + "%.";
+}
+function setPicked(id, fromDrawing){
+  picked = id; pickedDeath = null;
+  renderPicked();
+  drawSpace();
+  if(fromDrawing){
+    const e = findEvo(id);
+    if(e) announce(evoSentence(e));
+  }
+}
+function renderPicked(){
+  const p = el("pickedText"), btn = el("showPicked");
+  if(pickedDeath){
+    p.textContent = "Evo " + pickedDeath.id + " died on turn " + pickedDeath.turn + ", from " + CAUSES[pickedDeath.cause] + ".";
+    btn.hidden = true;
+    return;
+  }
+  const e = picked !== null ? findEvo(picked) : null;
+  p.textContent = e ? evoSentence(e) : "";
+  btn.hidden = !e;
+}
+
+/* ============ key and summaries ============ */
+function buildLegend(){
+  el("legend").innerHTML = SHAPES.map((name, i) => {
+    const s = i + 1;
+    return '<li><svg viewBox="-15 -15 30 30" aria-hidden="true" focusable="false">' + shapeSvg(s, 0, 0, 11) + '</svg>' +
+      '<span>' + s + ': ' + name + ', ' + COLOURS[i] + '</span></li>';
+  }).join("");
+}
+function summaryText(){
+  const n = sim.evos.length;
+  if(!n) return "Turn " + sim.turn + ". No Evos are alive.";
+  const m = means(sim.evos), g = groupsNow().groups, T = P.dims;
+  const counts = new Array(11).fill(0);
+  sim.evos.forEach(e => { counts[e.sides]++; });
+  let common = 1;
+  for(let s = 2; s <= 10; s++) if(counts[s] > counts[common]) common = s;
+  let crowdKey = null, crowdN = 0;
+  g.forEach((list, k) => { if(list.length > crowdN){ crowdN = list.length; crowdKey = list[0]; } });
+  return "Turn " + sim.turn + ". " + plural(n, "Evo") + " in " + plural(g.size, "location") + ". " +
+    "Average position X " + m.x.toFixed(1) + ", Y " + m.y.toFixed(1) + ", Z " + m.z.toFixed(1) +
+    "; the target is X " + fmtNum(T.x.target) + ", Y " + fmtNum(T.y.target) + ", Z " + fmtNum(T.z.target) + ". " +
+    "The most common shape is the " + shapeLabel(common) + ", on " + Math.round(100 * counts[common] / n) + "% of Evos; " +
+    "average sides " + m.sides.toFixed(1) + " against a target of " + fmtNum(T.sides.target) + ". " +
+    "Average size " + m.size.toFixed(1) + " against a target of " + fmtNum(T.size.target) + ". " +
+    (crowdN > 1 ? "The most crowded location, X " + crowdKey.x + ", Y " + crowdKey.y + ", Z " + crowdKey.z + ", holds " + crowdN + " Evos." : "No two Evos share a location.");
+}
+function turnReport(ev){
+  const died = ev.dSel + ev.dCrowd + ev.dHealth + ev.dAge;
+  return plural(ev.born, "born", "born") + ", " + died + " died, " + ev.killed + " killed in fights";
+}
+function statusText(){
+  const n = sim.evos.length;
+  let s = "Turn " + sim.turn + " · " + plural(n, "Evo");
+  if(sim.turn > 0) s += " · last turn: " + turnReport(sim.last);
+  if(mode === "play") s += " · playing";
+  return s;
+}
+
+/* ============ spreadsheet ============
+   Each sheet is a real table with role="grid": native rows, column headers and
+   row headers, so a screen reader names every cell by its column and row.
+   One cell at a time is in the Tab order (a roving tabindex); the arrow keys
+   move between cells and every move plays the cell's value as a tone. */
+function colRange(col, rows){
+  if(col.kind === "text") return null;
+  if(col.range === "count" || col.range === "data"){
+    let lo = Infinity, hi = -Infinity;
+    rows.forEach(r => { const v = col.get(r); if(v !== null && v !== undefined){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+    if(lo === Infinity) return [0, 1];
+    if(col.range === "count") lo = 0;
+    return [lo, Math.max(hi, lo + 1)];
+  }
+  return [typeof col.min === "function" ? col.min() : col.min, typeof col.max === "function" ? col.max() : col.max];
+}
+function toT(v, range){
+  if(v === null || v === undefined || !range) return null;
+  return range[1] === range[0] ? 0.5 : Math.max(0, Math.min(1, (v - range[0]) / (range[1] - range[0])));
+}
+
+class Sheet {
+  constructor(key, def){
+    this.key = key; this.def = def;
+    this.table = el("grid-" + key);
+    this.wrap = this.table.parentElement;
+    this.r = 1; this.c = 1;
+    this.rows = []; this.keys = []; this.ranges = [];
+    this.dirty = true; this.edit = null; this.quiet = false;
+    this.lastR = -1; this.lastC = -1;
+    this.table.addEventListener("keydown", e => this.onKey(e));
+    this.table.addEventListener("focusin", e => this.onFocusIn(e));
+    this.table.addEventListener("focusout", e => this.onFocusOut(e));
+    this.table.addEventListener("click", e => this.onClick(e));
+    /* Was the cell already the current one before this click? Focus lands on
+       pointerdown, so by the time "click" fires it always looks current. */
+    this.table.addEventListener("pointerdown", e => {
+      const cell = e.target.closest("th, td");
+      this.downWasCurrent = !!cell && cell === this.cell(this.r, this.c) && document.activeElement === cell;
+    });
+  }
+  cols(){ return this.def.cols; }
+  hasFocus(){ return this.table.contains(document.activeElement); }
+  cell(r, c){ const tr = this.table.rows[r]; return tr ? tr.cells[c] || null : null; }
+  rowAt(r){ return r >= 1 ? this.rows[r - 1] : null; }
+  colAt(c){ return c >= 1 ? this.def.cols[c - 1] : null; }
+  limits(row, col){ return col.limits ? col.limits(row) : {min: col.min, max: col.max, int: col.int, bool: false}; }
+  rangeFor(r, c){
+    const col = this.colAt(c), row = this.rowAt(r);
+    if(!col || !row) return null;
+    if(col.rangeFor) return col.rangeFor(row);
+    return this.ranges[c - 1];
+  }
+  editable(r, c){ const col = this.colAt(c); return !!(this.def.editable && col && !col.readonly && r >= 1); }
+  value(r, c){ const col = this.colAt(c), row = this.rowAt(r); return col && row && col.kind !== "text" ? col.get(row) : null; }
+
+  /* Rebuild the table. Not while someone is inside it during a run (rows would
+     move under them), and never under an open editor. */
+  render(force){
+    if(this.edit){ this.dirty = true; return; }
+    if(!force && this.def.live && running() && this.hasFocus()){ this.dirty = true; return; }
+    const had = this.hasFocus();
+    const keyAtR = this.r >= 1 ? this.keys[this.r - 1] : undefined;
+    const rows = this.def.rows(), cols = this.def.cols;
+    this.rows = rows;
+    this.keys = rows.map(this.def.rowKey);
+    this.ranges = cols.map(col => colRange(col, rows));
+    let head = '<tr role="row"><th scope="col" role="columnheader" tabindex="-1">' + esc(this.def.rowHeadLabel) + '</th>';
+    cols.forEach(col => { head += '<th scope="col" role="columnheader" tabindex="-1">' + esc(col.label) + '</th>'; });
+    this.table.tHead.innerHTML = head + '</tr>';
+    const parts = [];
+    rows.forEach(row => {
+      parts.push('<tr role="row"><th scope="row" role="rowheader" tabindex="-1">' + esc(this.def.rowHead(row)) + '</th>');
+      cols.forEach(col => {
+        const ro = this.def.editable && col.readonly ? ' aria-readonly="true"' : '';
+        parts.push('<td role="gridcell" tabindex="-1"' + ro + (col.kind === "text" ? ' class="text"' : '') + '>' + esc(col.fmt(col.get(row), row)) + '</td>');
+      });
+      parts.push('</tr>');
+    });
+    this.table.tBodies[0].innerHTML = parts.join("");
+    let r = this.r;
+    if(keyAtR !== undefined){ const i = this.keys.indexOf(keyAtR); if(i >= 0) r = i + 1; }
+    r = Math.max(0, Math.min(r, rows.length));
+    this.dirty = false;
+    this.place(r, Math.min(this.c, cols.length), had, true);
+    this.pad();
+  }
+  /* Sticky header row and first column: pad the scroll box so a focused cell
+     is never scrolled in underneath them. Measured only while visible. */
+  pad(){
+    const th = this.table.tHead.rows[0];
+    if(!th || !th.offsetHeight) return;
+    this.wrap.style.scrollPaddingTop = (th.offsetHeight + 4) + "px";
+    this.wrap.style.scrollPaddingLeft = (th.cells[0].offsetWidth + 4) + "px";
+  }
+  /* Update just the text of cells that can change on their own, in place.
+     For the small rule sheets: nothing is rebuilt, so focus is never lost. */
+  refreshValues(){
+    if(this.edit) return;
+    this.def.cols.forEach((col, i) => {
+      if(!col.live) return;
+      this.rows.forEach((row, j) => {
+        const td = this.cell(j + 1, i + 1);
+        const txt = col.fmt(col.get(row), row);
+        if(td && td.textContent !== txt) td.textContent = txt;
+      });
+    });
+    if(this.isActive()) showCellNow(this);
+  }
+  isActive(){ return activeSheet === this; }
+  /* Make (r, c) the cell in the Tab order, optionally focusing it. */
+  place(r, c, focus, quiet){
+    const old = this.cell(this.r, this.c);
+    if(old) old.tabIndex = -1;
+    this.r = r; this.c = c;
+    const cur = this.cell(r, c);
+    if(cur){
+      cur.tabIndex = 0;
+      if(focus){ this.quiet = !!quiet; cur.focus(); this.quiet = false; }
+    }
+    this.mark();
+  }
+  mark(){
+    this.table.querySelectorAll("tr.cur").forEach(tr => tr.classList.remove("cur"));
+    this.table.querySelectorAll("th.curcol").forEach(th => th.classList.remove("curcol"));
+    const tr = this.table.rows[this.r];
+    if(tr && this.r >= 1) tr.classList.add("cur");
+    const hc = this.cell(0, this.c);
+    if(hc) hc.classList.add("curcol");
+  }
+  onFocusIn(e){
+    if(e.target.tagName === "INPUT") return;
+    const cell = e.target.closest("th, td");
+    if(!cell || !this.table.contains(cell)) return;
+    const r = cell.parentElement.rowIndex, c = cell.cellIndex;
+    if(r !== this.r || c !== this.c){
+      const old = this.cell(this.r, this.c);
+      if(old) old.tabIndex = -1;
+      this.r = r; this.c = c; cell.tabIndex = 0;
+    }
+    this.mark();
+    showCellNow(this);
+    if(!this.quiet) this.feedback();
+    if(this.def.onFocusRow && r >= 1) this.def.onFocusRow(this.rowAt(r));
+    this.lastR = r; this.lastC = c;
+  }
+  onFocusOut(e){
+    if(this.table.contains(e.relatedTarget)) return;
+    this.lastR = -1; this.lastC = -1;
+    if(this.dirty && !this.edit) setTimeout(() => { if(!this.hasFocus()) this.render(); }, 0);
+  }
+  onClick(e){
+    if(e.target.tagName === "INPUT") return;
+    const cell = e.target.closest("th, td");
+    if(!cell || !this.table.contains(cell)) return;
+    const r = cell.parentElement.rowIndex, c = cell.cellIndex;
+    if(!this.downWasCurrent){ if(document.activeElement !== cell) this.place(r, c, true); return; }
+    this.downWasCurrent = false;
+    if(this.editable(r, c)) this.activate();
+  }
+  /* What a move says and plays: the tone, and with speech on, the column or
+     row name when it changed, then the value. */
+  feedback(){
+    Sound.stop();
+    const t = toT(this.value(this.r, this.c), this.rangeFor(this.r, this.c));
+    if(t !== null) Sound.tone(t);
+    if(Speech.on){
+      const cell = this.cell(this.r, this.c);
+      let say = "";
+      if(this.c !== this.lastC && this.r >= 1 && this.c >= 1) say += this.colAt(this.c).label + ", ";
+      if(this.r !== this.lastR && this.r >= 1 && this.c >= 1) say += this.def.rowHead(this.rowAt(this.r)) + ", ";
+      say += cell ? (cell.textContent || "blank") : "";
+      Speech.say(say);
+    }
+  }
+  onKey(e){
+    if(e.target.tagName === "INPUT") return;
+    const last = this.table.rows.length - 1, lastC = this.def.cols.length;
+    let r = this.r, c = this.c;
+    switch(e.key){
+      case "ArrowUp": r--; break;
+      case "ArrowDown": r++; break;
+      case "ArrowLeft": c--; break;
+      case "ArrowRight": c++; break;
+      case "Home": if(e.ctrlKey || e.metaKey) r = 0; c = 0; break;
+      case "End": if(e.ctrlKey || e.metaKey) r = last; c = lastC; break;
+      case "PageUp": r -= 10; break;
+      case "PageDown": r += 10; break;
+      case "Enter": case "F2": e.preventDefault(); this.activate(); return;
+      case " ": e.preventDefault(); this.space(); return;
+      case "Escape": if(Sound.nodes.length || Sound.timers.length){ e.preventDefault(); Sound.stop(); announce("Sound stopped."); } return;
+      default:
+        if(e.ctrlKey || e.metaKey || e.altKey) return;
+        if(e.key === "c" || e.key === "C"){ e.preventDefault(); this.playColumn(); return; }
+        if(e.key === "r" || e.key === "R"){ e.preventDefault(); this.playRow(); return; }
+        if(e.key === "d" || e.key === "D"){ e.preventDefault(); this.describe(); return; }
+        if(/^[0-9.\-]$/.test(e.key) && this.editable(this.r, this.c)){
+          const lim = this.limits(this.rowAt(this.r), this.colAt(this.c));
+          if(!lim.bool){ e.preventDefault(); this.startEdit(e.key); }
+        }
+        return;
+    }
+    e.preventDefault();
+    const nr = Math.max(0, Math.min(last, r)), nc = Math.max(0, Math.min(lastC, c));
+    if(nr === this.r && nc === this.c){ Sound.bump(); return; }
+    this.place(nr, nc, true);
+  }
+  activate(){
+    if(this.editable(this.r, this.c)){
+      const lim = this.limits(this.rowAt(this.r), this.colAt(this.c));
+      if(lim.bool) return this.toggle();
+      return this.startEdit();
+    }
+    if(this.r >= 1 && this.def.onEnter) return this.def.onEnter(this.rowAt(this.r));
+    this.describe();
+  }
+  space(){
+    if(this.editable(this.r, this.c) && this.limits(this.rowAt(this.r), this.colAt(this.c)).bool) return this.toggle();
+    const t = toT(this.value(this.r, this.c), this.rangeFor(this.r, this.c));
+    if(t !== null) Sound.tone(t);
+  }
+  toggle(){
+    const row = this.rowAt(this.r), col = this.colAt(this.c);
+    const v = col.get(row) ? 0 : 1;
+    const msg = this.def.commit(row, col, v);
+    this.cell(this.r, this.c).textContent = col.fmt(v, row);
+    Sound.tone(v);
+    showCellNow(this);
+    announce(msg);
+  }
+  startEdit(initial){
+    const r = this.r, c = this.c, row = this.rowAt(r), col = this.colAt(c), cell = this.cell(r, c);
+    const lim = this.limits(row, col), before = col.get(row);
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "cellinput";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.inputMode = lim.min < 0 ? "text" : "decimal";
+    input.value = initial !== undefined ? initial : fmtNum(before);
+    input.setAttribute("aria-label", col.label + " for " + this.def.rowHead(row) + ", " + fmtNum(lim.min) + " to " + fmtNum(lim.max));
+    input.setAttribute("aria-describedby", "editErr editHint");
+    cell.textContent = "";
+    cell.appendChild(input);
+    this.edit = {r: r, c: c, input: input, before: before};
+    input.addEventListener("keydown", ev => {
+      if(ev.key === "Enter"){ ev.preventDefault(); this.commitEdit(true); }
+      else if(ev.key === "Escape"){ ev.preventDefault(); this.cancelEdit(); }
+    });
+    input.addEventListener("blur", () => { if(this.edit && this.edit.input === input) this.commitEdit(false); });
+    input.focus();
+    if(initial === undefined) input.select();
+    else input.setSelectionRange(input.value.length, input.value.length);
+  }
+  commitEdit(byEnter){
+    const ed = this.edit;
+    if(!ed) return;
+    const row = this.rowAt(ed.r), col = this.colAt(ed.c), lim = this.limits(row, col);
+    const parsed = parseValue(ed.input.value, lim);
+    if(parsed.error){
+      if(byEnter){
+        ed.input.setAttribute("aria-invalid", "true");
+        el("editErr").textContent = parsed.error;
+        Sound.bump();
+        return;
+      }
+      this.edit = null;
+      el("editErr").textContent = "";
+      this.cell(ed.r, ed.c).textContent = col.fmt(ed.before, row);
+      announce("Not changed. " + parsed.error);
+      return;
+    }
+    this.edit = null;
+    el("editErr").textContent = "";
+    const msg = this.def.commit(row, col, parsed.value);
+    this.cell(ed.r, ed.c).textContent = col.fmt(parsed.value, row);
+    if(byEnter){
+      this.place(ed.r, ed.c, true, true);
+      const t = toT(parsed.value, this.rangeFor(ed.r, ed.c));
+      if(t !== null) Sound.tone(t);
+    }
+    showCellNow(this);
+    announce(msg);
+    if(this.dirty) this.render();
+  }
+  cancelEdit(){
+    const ed = this.edit;
+    if(!ed) return;
+    this.edit = null;
+    el("editErr").textContent = "";
+    const row = this.rowAt(ed.r), col = this.colAt(ed.c);
+    this.cell(ed.r, ed.c).textContent = col.fmt(ed.before, row);
+    this.place(ed.r, ed.c, true, true);
+    announce("Change cancelled. " + col.label + " is still " + col.fmt(ed.before, row) + ".");
+  }
+  /* Up to 120 tones; a longer column is sampled evenly so it still plays in
+     about ten seconds. */
+  playColumn(){
+    const col = this.colAt(this.c);
+    if(!col || col.kind === "text" || !this.rows.length){
+      announce(col ? "The " + col.label + " column has no numbers to play." : "Move to a column of numbers first.");
+      return;
+    }
+    const n = this.rows.length, take = Math.min(n, 120), idx = [];
+    for(let i = 0; i < take; i++) idx.push(take === n ? i : Math.round(i * (n - 1) / (take - 1)));
+    const ts = idx.map(i => toT(col.get(this.rows[i]), col.rangeFor ? col.rangeFor(this.rows[i]) : this.ranges[this.c - 1]));
+    const range = col.rangeFor ? null : this.ranges[this.c - 1];
+    announce("Playing " + col.label + ": " + (take === n ? plural(n, "value") : take + " of " + n + " values, evenly spaced") +
+      ", top to bottom" + (range ? ". Lowest pitch " + fmtNum(range[0]) + ", highest " + fmtNum(range[1]) : "") + ".", {noSpeech: true});
+    this.playCells(ts, idx.map(i => this.cell(i + 1, this.c)));
+  }
+  playRow(){
+    const row = this.rowAt(this.r);
+    if(!row){ announce("Move to a row of values first."); return; }
+    const cs = [], ts = [];
+    this.def.cols.forEach((col, i) => {
+      if(col.kind === "text") return;
+      const t = toT(col.get(row), col.rangeFor ? col.rangeFor(row) : this.ranges[i]);
+      if(t === null) return;
+      ts.push(t); cs.push(this.cell(this.r, i + 1));
+    });
+    if(!ts.length){ announce("This row has no numbers to play."); return; }
+    announce("Playing " + this.def.rowHead(row) + ": " + plural(ts.length, "value") + ", left to right.", {noSpeech: true});
+    this.playCells(ts, cs);
+  }
+  playCells(ts, cells){
+    let lit = null;
+    const clear = () => { if(lit) lit.classList.remove("playing"); lit = null; };
+    Sound.sequence(ts, i => {
+      clear();
+      lit = cells[i];
+      if(lit) lit.classList.add("playing");
+    }, clear);
+  }
+  describe(){
+    const r = this.r, c = this.c, col = this.colAt(c), row = this.rowAt(r);
+    let msg;
+    if(r === 0){
+      msg = c === 0 ? this.def.rowHeadLabel + " column: the name of each row." :
+        col.label + " column. " + (col.desc || "") + (this.ranges[c - 1] && !col.rangeFor ? " Pitch runs from " + fmtNum(this.ranges[c - 1][0]) + " for the lowest tone to " + fmtNum(this.ranges[c - 1][1]) + " for the highest." : "");
+    }else if(c === 0){
+      msg = this.def.rowHead(row) + ". " + (this.def.rowDesc ? this.def.rowDesc(row) : "");
+    }else{
+      const cell = this.cell(r, c), v = this.value(r, c), range = this.rangeFor(r, c);
+      msg = col.label + " for " + this.def.rowHead(row) + ": " + (cell.textContent || "blank") + ". ";
+      if(v !== null && range){
+        const isData = col.range === "count" || col.range === "data";
+        msg += (isData ? "In this column the values run from " : "It can be from ") + fmtNum(range[0]) + " to " + fmtNum(range[1]) +
+          "; this one is " + Math.round(100 * toT(v, range)) + "% of the way up. ";
+      }
+      msg += col.desc || (this.def.rowDesc ? this.def.rowDesc(row) : "");
+    }
+    announce(msg.trim());
+  }
+  csv(){
+    const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    const lines = [[this.def.rowHeadLabel].concat(this.def.cols.map(c => c.label)).map(q).join(",")];
+    (this.def.csvRows ? this.def.csvRows() : this.def.rows()).forEach(row => {
+      lines.push([this.def.rowHead(row)].concat(this.def.cols.map(col => {
+        const v = col.get(row);
+        return col.kind === "text" ? String(v) : (v === null || v === undefined ? "" : String(col.csv ? col.csv(v, row) : v));
+      })).map(q).join(","));
+    });
+    return lines.join("\n") + "\n";
+  }
+}
+
+function parseValue(text, lim){
+  const s = String(text).trim().toLowerCase();
+  const range = fmtNum(lim.min) + " to " + fmtNum(lim.max);
+  if(lim.bool){
+    if(["1", "on", "yes", "true"].includes(s)) return {value: 1};
+    if(["0", "off", "no", "false"].includes(s)) return {value: 0};
+    return {error: "Type on or off."};
+  }
+  if(!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return {error: "Type a number from " + range + "."};
+  let v = parseFloat(s);
+  if(v < lim.min || v > lim.max) return {error: fmtNum(v) + " is out of range. Type a number from " + range + "."};
+  if(lim.int && Math.round(v) !== v) return {error: "Type a whole number from " + range + "."};
+  return {value: Math.round(v * 10000) / 10000};
+}
+
+/* ---- the four sheets ---- */
+const COUNT = {range: "count"};
+const SHEETS = {};
+function defineSheets(){
+  SHEETS.dims = new Sheet("dims", {
+    rowHeadLabel: "Trait", editable: true,
+    rows: () => TRAITS, rowKey: t => t.key, rowHead: t => t.name,
+    cols: DIM_COLS.map(dc => ({
+      key: dc.key, label: dc.label + (dc.newRun ? " (next run)" : ""), desc: dc.desc, min: dc.min, max: dc.max,
+      get: t => P.dims[t.key][dc.key], fmt: v => fmtNum(v)
+    })).concat([{key: "mean", label: "Average now", readonly: true, live: true, min: 1, max: 10,
+      desc: "The average of this trait across the living Evos, to compare with its target.",
+      get: t => currentMean(t.key), fmt: v => v === null || v === undefined ? "none alive" : v.toFixed(2)}]),
+    commit(t, col, v){
+      P.dims[t.key][col.key] = v;
+      paramsChanged();
+      return col.label + " for " + t.name + " is now " + fmtNum(v) + "." + (col.label.indexOf("next run") >= 0 ? " It takes effect when a new run starts." : "");
+    }
+  });
+  SHEETS.life = new Sheet("life", {
+    rowHeadLabel: "Rule", editable: true,
+    rows: () => LIFE, rowKey: r => r.key, rowHead: r => r.label + (r.newRun ? " (next run)" : ""),
+    rowDesc: r => r.desc,
+    cols: [
+      {key: "value", label: "Value", get: r => P.life[r.key], fmt: (v, r) => r.bool ? (v ? "On" : "Off") : fmtNum(v),
+       limits: r => r.bool ? {min: 0, max: 1, bool: true} : {min: r.min, max: r.max, int: !!r.int},
+       rangeFor: r => r.bool ? [0, 1] : [r.min, r.max]},
+      {key: "allowed", label: "Allowed", readonly: true, kind: "text", get: r => r.bool ? "On or Off" : fmtNum(r.min) + " to " + fmtNum(r.max), fmt: v => v},
+      {key: "desc", label: "What it does", readonly: true, kind: "text", get: r => r.desc, fmt: v => v}
+    ],
+    commit(r, col, v){
+      P.life[r.key] = v;
+      paramsChanged();
+      return r.label + " is now " + (r.bool ? (v ? "On" : "Off") : fmtNum(v)) + "." + (r.newRun ? " It takes effect when a new run starts." : "");
+    }
+  });
+  const trait = k => ({key: k, label: k === "x" || k === "y" || k === "z" ? k.toUpperCase() : TRAITS.find(t => t.key === k).name,
+    min: 1, max: 10, get: e => e[k], fmt: v => String(v)});
+  SHEETS.evos = new Sheet("evos", {
+    rowHeadLabel: "Evo", live: true,
+    rows: () => sortedEvos(), rowKey: e => e.id, rowHead: e => "Evo " + e.id,
+    cols: [trait("x"), trait("y"), trait("z"), trait("sides"), trait("size"),
+      {key: "health", label: "Health", min: 0, max: 100, get: e => e.health, fmt: v => String(Math.round(v)), csv: v => Math.round(v * 100) / 100,
+       desc: "From 0 to 100. Low health raises the risk of dying; reproducing costs health; food and kills restore it."},
+      Object.assign({key: "age", label: "Age", get: e => e.age, fmt: v => String(v), desc: "Turns since birth. Pitch runs over the ages in this sheet."}, COUNT),
+      {key: "risk", label: "Risk next turn (%)", min: 0, max: 100, get: e => riskPct(e), fmt: v => v.toFixed(1), csv: v => Math.round(v * 100) / 100,
+       desc: "The chance this Evo dies next turn from selection, crowding, low health and old age together. Fights are not included."},
+      Object.assign({key: "due", label: "Kids due in (turns)", get: e => e.preg ? e.preg.due - sim.turn : null, fmt: v => v === null ? "" : String(v),
+       desc: "Turns until this Evo's kids are born. Blank if it is not carrying any."}, COUNT),
+      Object.assign({key: "here", label: "Others here", get: e => othersHere(e), fmt: v => String(v),
+       desc: "How many other Evos share this Evo's location: its possible partners and opponents."}, COUNT),
+      Object.assign({key: "gen", label: "Generation", get: e => e.gen, fmt: v => String(v), desc: "0 for the first Evos of the run; a kid is one more than its older parent."}, COUNT),
+      Object.assign({key: "kids", label: "Kids", get: e => e.kids, fmt: v => String(v), desc: "Kids this Evo has given birth to."}, COUNT),
+      Object.assign({key: "kills", label: "Kills", get: e => e.kills, fmt: v => String(v), desc: "Fights this Evo has won."}, COUNT),
+      {key: "parents", label: "Parents", kind: "text", get: e => e.parents.length ? e.parents.map(p => "Evo " + p).join(" and ") : "first generation", fmt: v => v,
+       desc: "The Evo that carried it, and its mate if it had one."}
+    ],
+    onFocusRow(e){ if(e && picked !== e.id){ picked = e.id; pickedDeath = null; renderPicked(); drawSpace(); } },
+    onEnter(e){ announce(evoSentence(e)); }
+  });
+  [0, 1, 2, 3, 4].forEach(i => { SHEETS.evos.def.cols[i].desc = TRAITS[i].name + ", from 1 to 10."; });
+  SHEETS.evos.def.cols[3].desc = "Sides, from 1 (a dot) to 10 (a decagon).";
+  SHEETS.evos.def.cols[4].desc = "Size, from 1 to 10: how much of a location's space this Evo takes up.";
+  const mean = (k, label, max) => ({key: "m_" + k, label: label, min: k === "health" ? 0 : 1, max: max,
+    get: h => h["m_" + k], fmt: v => fix(v, 2), desc: "The average across living Evos at the end of the turn."});
+  SHEETS.history = new Sheet("history", {
+    rowHeadLabel: "Turn", live: true,
+    rows: () => historyRows(), csvRows: () => sim.history, rowKey: h => h.turn, rowHead: h => "Turn " + h.turn,
+    cols: [
+      {key: "pop", label: "Evos", min: 0, max: () => P.life.maxPop, get: h => h.pop, fmt: v => String(v),
+       desc: "Living Evos at the end of the turn. Pitch runs from 0 to the population limit."},
+      Object.assign({key: "born", label: "Born", get: h => h.born, fmt: v => String(v), desc: "Kids born this turn."}, COUNT),
+      Object.assign({key: "killed", label: "Killed", get: h => h.killed, fmt: v => String(v), desc: "Evos that died in fights this turn."}, COUNT),
+      Object.assign({key: "dSel", label: "Died: selection", get: h => h.dSel, fmt: v => String(v), desc: "Deaths from selection on any trait."}, COUNT),
+      Object.assign({key: "dCrowd", label: "Died: crowding", get: h => h.dCrowd, fmt: v => String(v), desc: "Deaths in overfull locations."}, COUNT),
+      Object.assign({key: "dHealth", label: "Died: low health", get: h => h.dHealth, fmt: v => String(v), desc: "Deaths from low health."}, COUNT),
+      Object.assign({key: "dAge", label: "Died: old age", get: h => h.dAge, fmt: v => String(v), desc: "Deaths from old age."}, COUNT),
+      Object.assign({key: "lost", label: "Unborn kids lost", get: h => h.lost, fmt: v => String(v), desc: "Kids lost because the Evo carrying them died first."}, COUNT),
+      Object.assign({key: "blocked", label: "Births blocked", get: h => h.blocked, fmt: v => String(v), desc: "Kids not born because the population was at its limit."}, COUNT),
+      mean("x", "Average X", 10), mean("y", "Average Y", 10), mean("z", "Average Z", 10),
+      mean("sides", "Average sides", 10), mean("size", "Average size", 10), mean("health", "Average health", 100)
+    ],
+    onEnter(h){ announce("Turn " + h.turn + ": " + h.pop + " Evos. " + turnReport(h) + ". " +
+      (h.m_sides !== null ? "Averages: X " + fix(h.m_x, 1) + ", Y " + fix(h.m_y, 1) + ", Z " + fix(h.m_z, 1) + ", sides " + fix(h.m_sides, 1) + ", size " + fix(h.m_size, 1) + "." : "No Evos alive.")); }
+  });
+  ["dims", "evos", "history"].forEach(k => {
+    el("desc-" + k).innerHTML = SHEETS[k].def.cols.map(c => '<dt>' + esc(c.label) + '</dt><dd>' + esc(c.desc || "") + '</dd>').join("");
+  });
+}
+/* The table shows at most 1000 turns; past that, evenly spaced ones plus the
+   latest. The download and the column tones use the same rows. */
+function historyRows(){
+  const h = sim.history, n = h.length;
+  if(n <= 1000) return h;
+  const k = Math.ceil(n / 1000);
+  return h.filter((row, i) => i % k === 0 || i === n - 1);
+}
+function sortedEvos(){
+  const key = el("sortSel").value, dir = el("orderSel").value === "desc" ? -1 : 1;
+  const v = new Map(sim.evos.map(e => [e.id, key === "risk" ? riskPct(e) : e[key]]));
+  return sim.evos.slice().sort((a, b) => (v.get(a.id) - v.get(b.id)) * dir || a.id - b.id);
+}
+
+let activeSheet = null;
+function showCellNow(sh){
+  const r = sh.r, c = sh.c, out = el("cellNow");
+  let txt;
+  if(r === 0) txt = (c === 0 ? sh.def.rowHeadLabel : sh.colAt(c).label) + " column heading";
+  else if(c === 0) txt = sh.def.rowHead(sh.rowAt(r));
+  else{
+    const cell = sh.cell(r, c);
+    txt = sh.colAt(c).label + " for " + sh.def.rowHead(sh.rowAt(r)) + ": " + ((cell && cell.textContent) || "blank");
+  }
+  out.textContent = "Current cell: " + txt;
+}
+function selectTab(key, focusTab){
+  Object.keys(SHEETS).forEach(k => {
+    const on = k === key, tab = el("tab-" + k);
+    tab.setAttribute("aria-selected", on ? "true" : "false");
+    tab.tabIndex = on ? 0 : -1;
+    el("panel-" + k).hidden = !on;
+  });
+  activeSheet = SHEETS[key];
+  el("resetSheet").hidden = !activeSheet.def.editable;
+  if(activeSheet.dirty) activeSheet.render(true); else activeSheet.pad();
+  showCellNow(activeSheet);
+  if(focusTab) el("tab-" + key).focus();
+}
+function bindTabs(){
+  const keys = Object.keys(SHEETS);
+  el("tabs").addEventListener("click", e => {
+    const t = e.target.closest('[role="tab"]');
+    if(t) selectTab(t.id.slice(4), true);
+  });
+  el("tabs").addEventListener("keydown", e => {
+    const t = e.target.closest('[role="tab"]');
+    if(!t) return;
+    let i = keys.indexOf(t.id.slice(4));
+    if(e.key === "ArrowRight") i = (i + 1) % keys.length;
+    else if(e.key === "ArrowLeft") i = (i - 1 + keys.length) % keys.length;
+    else if(e.key === "Home") i = 0;
+    else if(e.key === "End") i = keys.length - 1;
+    else return;
+    e.preventDefault();
+    selectTab(keys[i], true);
+  });
+}
+
+/* ============ keeping the page in step ============ */
+/* During a run the open live sheet is rebuilt on a budget: no sooner than
+   eight times as long as its last rebuild took, and never more than about
+   twice a second. A thousand-row sheet costs over 100 ms to rebuild, so it
+   refreshes about once a second instead of stalling every frame. */
+let sheetNextAt = 0;
+function render(forceSheets){
+  drawSpace();
+  el("statusLine").textContent = statusText();
+  el("spaceSummary").textContent = summaryText();
+  renderPicked();
+  SHEETS.dims.refreshValues();
+  ["evos", "history"].forEach(k => { SHEETS[k].dirty = true; });
+  const now = performance.now();
+  if(activeSheet && activeSheet.def.live && (forceSheets || !running() || now >= sheetNextAt)){
+    activeSheet.render();
+    const done = performance.now();
+    sheetNextAt = done + Math.max(400, (done - now) * 8);
+  }
+}
+function paramsChanged(){
+  ["evos", "history"].forEach(k => { SHEETS[k].dirty = true; });
+  groupCache.turn = -1;
+  render(true);
+}
+
+/* ============ running ============ */
+let raf = null, lastFrame = 0, owed = 0, lastSpoken = 0, lastListen = 0, runTarget = 0, runFrom = 0;
+function advance(){
+  stepSim(sim, P);
+  if(picked !== null && !pickedDeath){
+    const d = (sim.lastDead || []).find(x => x.id === picked);
+    if(d) pickedDeath = {id: picked, turn: sim.turn, cause: d.cause};
+  }
+  if(mode === "play") listenTick();
+}
+function listenTick(){
+  const key = el("listenSel").value;
+  if(key === "off" || !Sound.on) return;
+  const now = performance.now();
+  if(now - lastListen < 110) return;
+  lastListen = now;
+  const h = sim.history[sim.history.length - 1], v = h[key];
+  if(v === null) return;
+  const range = key === "pop" ? [0, P.life.maxPop] : key === "m_health" ? [0, 100] : [1, 10];
+  Sound.tone(toT(v, range), 0.09);
+}
+function setControls(){
+  const over = !!sim.over;
+  el("playBtn").textContent = mode ? "Pause" : "Play";
+  ["playBtn", "stepBtn", "runBtn"].forEach(id => {
+    if(over && !mode) el(id).setAttribute("aria-disabled", "true");
+    else el(id).removeAttribute("aria-disabled");
+  });
+}
+function endedNote(){
+  return "Every Evo has died. The run ended on turn " + sim.turn + ". Press Restart this run to replay it, or New run to start a different one.";
+}
+function stopRunning(reason){
+  const was = mode;
+  mode = null;
+  if(raf){ cancelAnimationFrame(raf); raf = null; }
+  setControls();
+  render(true);
+  if(sim.over){
+    el("runNote").innerHTML = '<span class="alert">' + esc(endedNote()) + '</span>';
+    announce(endedNote());
+  }else if(reason === "run-done"){
+    el("runNote").textContent = "";
+    announce("Ran " + plural(sim.turn - runFrom, "turn") + ". Now at turn " + sim.turn + ", with " + plural(sim.evos.length, "Evo") + ".");
+  }else if(was){
+    el("runNote").textContent = "";
+    announce("Paused at turn " + sim.turn + ". " + plural(sim.evos.length, "Evo") + ".");
+  }
+}
+function blockedByEnd(){
+  if(!sim.over) return false;
+  announce(endedNote());
+  return true;
+}
+function play(){
+  if(blockedByEnd()) return;
+  mode = "play";
+  owed = 1;                 /* the first turn happens straight away */
+  lastFrame = performance.now();
+  lastSpoken = lastFrame;
+  setControls();
+  el("runNote").textContent = "";
+  announce("Playing at " + (speed === "max" ? "full speed" : plural(speed, "turn") + " a second") + ".");
+  raf = requestAnimationFrame(frame);
+}
+function frame(now){
+  if(mode !== "play") return;
+  const dt = Math.min(0.25, (now - lastFrame) / 1000);
+  lastFrame = now;
+  let n = 0;
+  if(speed === "max"){
+    const t0 = performance.now();
+    while(!sim.over && performance.now() - t0 < 14){ advance(); n++; }
+  }else{
+    owed += dt * speed;
+    while(owed >= 1 && !sim.over){ advance(); owed -= 1; n++; }
+    owed = Math.min(owed, 1);
+  }
+  if(n) render();
+  if(sim.over) return stopRunning();
+  const every = +el("announceSel").value;
+  if(every && now - lastSpoken > every * 1000){
+    lastSpoken = now;
+    announce("Turn " + sim.turn + ", " + plural(sim.evos.length, "Evo") + ".", {noSpeech: false});
+  }
+  raf = requestAnimationFrame(frame);
+}
+function runTurns(){
+  if(blockedByEnd()) return;
+  const input = el("runN"), v = String(input.value).trim(), n = +v;
+  if(!/^\d+$/.test(v) || n < 1 || n > 5000){
+    input.setAttribute("aria-invalid", "true");
+    el("runNErr").textContent = "Type a whole number of turns from 1 to 5000.";
+    input.focus();
+    return;
+  }
+  input.removeAttribute("aria-invalid");
+  el("runNErr").textContent = "";
+  mode = "run";
+  runFrom = sim.turn;
+  runTarget = sim.turn + n;
+  setControls();
+  announce("Running " + plural(n, "turn") + ". Press Pause to stop early.");
+  const chunk = () => {
+    if(mode !== "run") return;
+    const t0 = performance.now();
+    while(!sim.over && sim.turn < runTarget && performance.now() - t0 < 30) advance();
+    el("runNote").textContent = "Running: turn " + sim.turn + " of " + runTarget + ".";
+    render();
+    if(sim.over) return stopRunning();
+    if(sim.turn >= runTarget) return stopRunning("run-done");
+    raf = requestAnimationFrame(chunk);
+  };
+  raf = requestAnimationFrame(chunk);
+}
+function step(){
+  if(blockedByEnd()) return;
+  if(mode){ mode = null; if(raf){ cancelAnimationFrame(raf); raf = null; } }
+  advance();
+  setControls();
+  render(true);
+  if(sim.over){ stopRunning(); return; }
+  announce("Turn " + sim.turn + ": " + turnReport(sim.last) + ". " + plural(sim.evos.length, "Evo") + " now.");
+}
+function startRun(newSeed){
+  if(mode){ mode = null; if(raf){ cancelAnimationFrame(raf); raf = null; } }
+  if(newSeed){ seed = randomSeed(); el("seedIn").value = seed; }
+  else{
+    const v = String(el("seedIn").value).trim(), n = +v;
+    if(!/^\d+$/.test(v) || n < 1 || n > 999999){
+      el("seedIn").setAttribute("aria-invalid", "true");
+      el("seedErr").textContent = "Type a whole-number seed from 1 to 999999.";
+      el("seedIn").focus();
+      return;
+    }
+    seed = n;
+  }
+  el("seedIn").removeAttribute("aria-invalid");
+  el("seedErr").textContent = "";
+  sim = newSim(P, seed);
+  picked = null; pickedDeath = null;
+  groupCache.turn = -1;
+  el("runNote").textContent = "";
+  setControls();
+  ["evos", "history"].forEach(k => { SHEETS[k].dirty = true; SHEETS[k].r = 1; });
+  render(true);
+  announce((newSeed ? "New run, seed " : "Restarted with seed ") + seed + ". Turn 0, " + plural(sim.evos.length, "Evo") + ".");
+}
+
+/* ============ controls ============ */
+function download(name, text){
+  const blob = new Blob([text], {type: "text/csv"}), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function saveSound(){
+  try{
+    localStorage.setItem("evos-sound", JSON.stringify({on: Sound.on, speak: Speech.on, vol: Sound.vol, low: Sound.low, high: Sound.high,
+      listen: el("listenSel").value, announce: el("announceSel").value}));
+  }catch(err){}
+}
+function loadSound(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem("evos-sound") || "null"); }catch(err){}
+  if(!s) return;
+  if(typeof s.on === "boolean"){ Sound.on = s.on; el("toneChk").checked = s.on; }
+  if(typeof s.speak === "boolean"){ Speech.on = s.speak; el("speakChk").checked = s.speak; }
+  if([0.12, 0.3, 0.6].includes(s.vol)){ Sound.setVolume(s.vol); el("volSel").value = String(s.vol); }
+  if(s.low >= 20 && s.high <= 20000 && s.low < s.high){ Sound.low = s.low; Sound.high = s.high; el("lowHz").value = s.low; el("highHz").value = s.high; }
+  if(s.listen && el("listenSel").querySelector('option[value="' + s.listen + '"]')) el("listenSel").value = s.listen;
+  if(["0", "10", "30"].includes(s.announce)) el("announceSel").value = s.announce;
+}
+function applyHz(){
+  const lo = el("lowHz"), hi = el("highHz"), a = +lo.value, b = +hi.value;
+  let err = "", badLo = false, badHi = false;
+  if(!(a >= 20 && a <= 19999)){ err = "The lowest pitch must be from 20 to 19,999 Hz."; badLo = true; }
+  else if(!(b >= 21 && b <= 20000)){ err = "The highest pitch must be from 21 to 20,000 Hz."; badHi = true; }
+  else if(a >= b){ err = "The lowest pitch must be below the highest."; badLo = badHi = true; }
+  setInvalid(lo, badLo);
+  setInvalid(hi, badHi);
+  el("hzErr").textContent = err;
+  if(err){ announce(err); return false; }
+  Sound.low = a; Sound.high = b;
+  saveSound();
+  return true;
+}
+function setInvalid(input, bad){
+  if(bad) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+}
+function bindControls(){
+  el("playBtn").addEventListener("click", () => {
+    if(el("listenSel").value !== "off" && Sound.on) Sound.ensure();
+    if(mode) stopRunning(); else play();
+  });
+  el("stepBtn").addEventListener("click", step);
+  el("runBtn").addEventListener("click", runTurns);
+  el("runN").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); runTurns(); } });
+  el("restartBtn").addEventListener("click", () => startRun(false));
+  el("newRunBtn").addEventListener("click", () => startRun(true));
+  el("seedIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); startRun(false); } });
+  el("speedSel").addEventListener("change", e => {
+    speed = e.target.value === "max" ? "max" : +e.target.value;
+    if(mode === "play") announce("Speed: " + e.target.selectedOptions[0].textContent + ".");
+  });
+  el("announceSel").addEventListener("change", saveSound);
+  document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => {
+    setView(b.dataset.view);
+    announce(VIEWS[b.dataset.view].say);
+  }));
+  const T = {left: [-0.3, 0], right: [0.3, 0], up: [0, -0.2], down: [0, 0.2]};
+  document.querySelectorAll("[data-turn]").forEach(b => b.addEventListener("click", () => {
+    const k = T[b.dataset.turn];
+    nudge(k[0], k[1]);
+  }));
+  el("spinBtn").addEventListener("click", () => setSpin(!cam.spin));
+  el("showPicked").addEventListener("click", () => {
+    if(picked === null) return;
+    selectTab("evos", false);
+    const sh = SHEETS.evos;
+    sh.render(true);
+    const i = sh.keys.indexOf(picked);
+    if(i >= 0) sh.place(i + 1, Math.max(1, sh.c), true);
+  });
+  el("toneChk").addEventListener("change", e => { Sound.on = e.target.checked; if(!Sound.on) Sound.stop(); saveSound(); });
+  el("speakChk").addEventListener("change", e => {
+    Speech.on = e.target.checked;
+    if(Speech.on && !("speechSynthesis" in window)){ announce("This browser cannot speak."); }
+    else if(Speech.on) Speech.say("Speaking cells aloud.");
+    else if("speechSynthesis" in window) window.speechSynthesis.cancel();
+    saveSound();
+  });
+  el("volSel").addEventListener("change", e => { Sound.setVolume(+e.target.value); Sound.tone(0.5); saveSound(); });
+  el("lowHz").addEventListener("change", applyHz);
+  el("highHz").addEventListener("change", applyHz);
+  el("testRange").addEventListener("click", () => {
+    if(!applyHz()) return;
+    const ts = [];
+    for(let v = 1; v <= 10; v++) ts.push((v - 1) / 9);
+    announce("Playing the values 1 to 10, low to high.", {noSpeech: true});
+    Sound.sequence(ts);
+  });
+  el("listenSel").addEventListener("change", () => { if(el("listenSel").value !== "off" && Sound.on) Sound.ensure(); saveSound(); });
+  el("sortSel").addEventListener("change", () => { SHEETS.evos.render(true); announce("Evos sorted by " + el("sortSel").selectedOptions[0].textContent + "."); });
+  el("orderSel").addEventListener("change", () => { SHEETS.evos.render(true); announce("Evos in " + el("orderSel").selectedOptions[0].textContent.toLowerCase() + " order."); });
+  el("playCol").addEventListener("click", () => activeSheet.playColumn());
+  el("playRow").addEventListener("click", () => activeSheet.playRow());
+  el("stopSound").addEventListener("click", () => { Sound.stop(); announce("Sound stopped."); });
+  el("describeCell").addEventListener("click", () => activeSheet.describe());
+  el("csvBtn").addEventListener("click", () => {
+    download("evos-" + activeSheet.key + "-seed" + seed + "-turn" + sim.turn + ".csv", activeSheet.csv());
+    announce("Downloaded the " + el("tab-" + activeSheet.key).textContent + " sheet as a CSV file.");
+  });
+  el("resetSheet").addEventListener("click", () => {
+    const name = el("tab-" + activeSheet.key).textContent;
+    if(!window.confirm("Put every value on the " + name + " sheet back to its default?")) return;
+    const D = defaultParams();
+    if(activeSheet.key === "dims") P.dims = D.dims; else P.life = D.life;
+    activeSheet.render(true);
+    paramsChanged();
+    announce(name + " values are back to their defaults.");
+  });
+  window.addEventListener("resize", () => { fitSpace(); drawSpace(); });
+}
+
+/* ============ start ============ */
+function boot(){
+  el("seedIn").value = seed;
+  loadSound();
+  buildLegend();
+  defineSheets();
+  bindTabs();
+  bindSpace();
+  bindControls();
+  fitSpace();
+  Object.keys(SHEETS).forEach(k => SHEETS[k].render(true));
+  selectTab("dims", false);
+  setControls();
+  render(true);
+}
+boot();
+</script>
+</body>
+</html>
